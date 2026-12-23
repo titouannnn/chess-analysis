@@ -51,7 +51,7 @@ export class Palette {
   private readonly router = inject(Router);
 
   protected readonly pages = [
-    { path: '/tableau-de-bord', label: 'Bilan' },
+    { path: '/tableau-de-bord', label: 'Tableau de bord' },
     { path: '/parties', label: 'Parties' },
     { path: '/ouvertures', label: 'Ouvertures' },
     { path: '/analyse', label: 'Analyse' },

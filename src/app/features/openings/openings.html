@@ -1,63 +1,107 @@
 <div class="page">
-  <h1>Ouvertures</h1>
+  <div class="page-head"><h1>Ouvertures</h1></div>
+
   @if (library.games().length) {
-    <ca-filter-phrase class="mt-4" />
+    <ca-filter-bar />
   }
 
   @if (!library.filtered().length) {
     <ca-no-games />
   } @else {
-    <section class="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]" aria-label="Répertoire">
-      <div class="max-w-[460px]">
+    <div class="explorer">
+      <div class="board">
         @if (library.filters().color === 'all') {
-          <div hlmToggleGroup type="single" [nullable]="false" [value]="side()" (valueChange)="chooseSide($any($event))" aria-label="Camp étudié" class="mb-4">
-            <button hlmToggleGroupItem type="button" value="white">Avec les Blancs</button>
-            <button hlmToggleGroupItem type="button" value="black">Avec les Noirs</button>
-          </div>
+          <ca-segmented class="mb-3" label="Camp étudié" [options]="sides" [value]="side()" (valueChange)="chooseSide($event)" />
         }
         <ca-board [fen]="fen()" [lastMove]="last()" [orientation]="orientation()" movable="both" (played)="play($event)" />
-        <div class="mt-2 flex gap-1">
-          <button hlmBtn variant="secondary" size="icon" type="button" aria-label="Position de départ" (click)="goTo(0)" [disabled]="!line().length"><ng-icon name="lucideChevronFirst" /></button>
-          <button hlmBtn variant="secondary" size="icon" type="button" aria-label="Coup précédent" (click)="goTo(line().length - 1)" [disabled]="!line().length"><ng-icon name="lucideChevronLeft" /></button>
-          <button hlmBtn variant="secondary" size="icon" type="button" aria-label="Coup le plus joué" title="Coup le plus joué" (click)="push(moves()[0].san)" [disabled]="!moves().length"><ng-icon name="lucideChevronRight" /></button>
-          <button hlmBtn variant="secondary" size="icon" type="button" aria-label="Retourner l'échiquier" (click)="flip()"><ng-icon name="lucideArrowUpDown" /></button>
-          <button hlmBtn variant="secondary" type="button" class="ml-auto" (click)="analyse()" [disabled]="!line().length">Analyser</button>
+        <div class="controls">
+          <button type="button" hlmBtn variant="ghost" size="icon" aria-label="Position de départ" (click)="goTo(0)" [disabled]="!line().length"><ca-icon name="first" /></button>
+          <button type="button" hlmBtn variant="ghost" size="icon" aria-label="Coup précédent" (click)="goTo(line().length - 1)" [disabled]="!line().length"><ca-icon name="left" /></button>
+          <button type="button" hlmBtn variant="ghost" size="icon" aria-label="Coup le plus joué" title="Coup le plus joué" (click)="push(moves()[0].san)" [disabled]="!moves().length"><ca-icon name="right" /></button>
+          <button type="button" hlmBtn variant="ghost" size="icon" aria-label="Retourner l'échiquier" (click)="flip()"><ca-icon name="flip" /></button>
+          <button type="button" hlmBtn variant="secondary" size="sm" (click)="analyse()" [disabled]="!line().length">Ouvrir dans l'analyse</button>
         </div>
-      </div>
-
-      <div class="min-w-0">
-        <div class="mb-5 flex min-h-[92px] flex-wrap items-start gap-x-5 gap-y-1">
-          <ca-verdict [value]="here().verdict" [size]="56" />
-          <div class="min-w-0 flex-1">
-            <h2 data-testid="position">{{ name() }}</h2>
-            <p class="crumbs num">
-              @for (c of crumbs(); track c.plies) {
-                <button type="button" (click)="goTo(c.plies)">{{ c.text }}</button>
-              }
-            </p>
-            @if (here().n) {
-              <p class="text-[15px]">
-                <b class="num">{{ percent(here().score) }}</b> des points sur {{ plural(here().n, 'partie') }}, {{ percent(here().score - here().delta) }} attendus.
-                @if (sheet(); as s) {
-                  <a class="link font-semibold" [routerLink]="['/ouvertures', s.tag]" [queryParams]="{ couleur: side() }">Toute la fiche : {{ s.label }}</a>
-                }
-              </p>
-            } @else {
-              <p class="text-[15px] text-muted-foreground">Vous n'avez jamais eu cette position. <button type="button" class="link" (click)="goTo(line().length - 1)">Revenir d'un coup</button></p>
+        @if (sample().length) {
+          <h3 class="sample-title">Dernières parties dans cette ligne</h3>
+          <ul class="sample">
+            @for (g of sample(); track g.id) {
+              <li>
+                <a [routerLink]="['/analyse', g.id]">
+                  <span class="outcome" [class]="'outcome-' + g.outcome">{{ g.outcome === 'win' ? 'V' : g.outcome === 'loss' ? 'D' : 'N' }}</span>
+                  <span>{{ g.opponent }}</span>
+                  <span class="muted num">{{ date(g.date) }}</span>
+                </a>
+              </li>
             }
-          </div>
-        </div>
-        @if (moves().length) {
-          <ca-repertoire-tree [games]="sideGames()" [line]="line()" (pick)="line.set($event)" />
+          </ul>
         }
       </div>
-    </section>
 
-    <section class="mt-20" aria-labelledby="toutes">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="toutes">Toutes vos ouvertures</h2>
-        <div class="flex w-full gap-2 sm:w-auto">
-          <label class="flex-1 sm:w-56"><span class="sr-only">Rechercher une ouverture</span><input hlmInput type="search" placeholder="Rechercher" [ngModel]="search()" (ngModelChange)="search.set($event)" /></label>
+      <section hlmCard aria-labelledby="position">
+        <h2 id="position" data-testid="position">{{ name() }}</h2>
+        <p class="crumbs num">
+          @for (c of crumbs(); track c.plies) {
+            <button type="button" (click)="goTo(c.plies)">{{ c.text }}</button>
+          } @empty {
+            <span class="muted">Jouez un coup sur l'échiquier ou choisissez-en un ci-dessous.</span>
+          }
+        </p>
+
+        @if (explored().here.total) {
+          <div class="here">
+            <strong class="num">{{ percent(hereScore()) }}</strong>
+            <span class="muted">des points sur {{ plural(explored().here.total, 'partie') }}, {{ percent(here().score - here().delta) }} attendus</span>
+            <ca-verdict class="ml-auto self-center" [value]="here().verdict" />
+            <ca-wdl [tally]="explored().here" />
+          </div>
+          @if (moves().length) {
+            <hlm-tabs tab="arbre">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <hlm-tabs-list aria-label="Affichage des suites">
+                  <button hlmTabsTrigger="arbre">Arbre</button>
+                  <button hlmTabsTrigger="coups">Coup par coup</button>
+                </hlm-tabs-list>
+                @if (sheet(); as s) {
+                  <a [routerLink]="['/ouvertures', s.tag]" [queryParams]="{ couleur: side() }">Fiche : {{ s.label }}</a>
+                }
+              </div>
+              <div hlmTabsContent="arbre" class="pt-3">
+                <ng-template hlmTabsContentLazy>
+                  <ca-repertoire-tree [games]="sideGames()" [line]="line()" [height]="400" (pick)="line.set($event)" />
+                </ng-template>
+              </div>
+              <div hlmTabsContent="coups" class="pt-3">
+                <ng-template hlmTabsContentLazy>
+        <table hlmTable>
+                      <thead hlmTHead>
+                        <tr hlmTr><th hlmTh>{{ toMove() }}</th><th hlmTh class="right">Parties</th><th hlmTh class="right">Points</th><th hlmTh>Vos résultats</th></tr>
+                      </thead>
+                      <tbody hlmTBody>
+                        @for (m of moves(); track m.san) {
+                          <tr hlmTr>
+                            <td hlmTd><button type="button" class="move" (click)="push(m.san)">{{ settings.san(m.san) }}</button></td>
+                            <td hlmTd class="right num">{{ number(m.total) }} <span class="muted share">{{ percent(m.share) }}</span></td>
+                            <td hlmTd class="right num">{{ percent(m.score) }}</td>
+                            <td hlmTd class="bar"><ca-wdl [tally]="m" /></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                </ng-template>
+              </div>
+            </hlm-tabs>
+          }
+        } @else {
+          <p class="none">Vous n'avez jamais eu cette position. <button type="button" class="link" (click)="goTo(line().length - 1)">Revenir d'un coup</button></p>
+        }
+      </section>
+    </div>
+
+    <section hlmCard class="all">
+      <div class="card-head">
+        <h2>Toutes vos ouvertures</h2>
+        <div class="tools">
+          <label><span class="sr-only">Rechercher une ouverture</span><input hlmInput type="search" placeholder="Rechercher" [ngModel]="search()" (ngModelChange)="search.set($event)" /></label>
           <hlm-native-select aria-label="Nombre minimum de parties" [value]="'' + minGames()" (valueChange)="minGames.set(+$event!)">
             <option value="1">Toutes</option>
             <option value="3">3 parties et plus</option>
@@ -71,31 +115,31 @@
           <thead hlmTHead>
             <tr hlmTr>
               <th hlmTh>Ouverture</th>
-              <th hlmTh class="text-right" [attr.aria-sort]="ariaSort('total')"><button type="button" class="sort" (click)="sortBy('total')">Parties</button></th>
-              <th hlmTh class="text-right" [attr.aria-sort]="ariaSort('score')"><button type="button" class="sort" (click)="sortBy('score')">Points</button></th>
-              <th hlmTh class="hidden text-right md:table-cell">Attendu</th>
+              <th hlmTh class="right" [attr.aria-sort]="ariaSort('total')"><button type="button" class="sort" (click)="sortBy('total')">Parties</button></th>
+              <th hlmTh class="right" [attr.aria-sort]="ariaSort('score')"><button type="button" class="sort" (click)="sortBy('score')">Points</button></th>
+              <th hlmTh class="right c-exp" title="Ce que prédit l'écart de classement avec vos adversaires">Attendu</th>
               <th hlmTh class="text-center" [attr.aria-sort]="ariaSort('verdict')"><button type="button" class="sort" (click)="sortBy('verdict')">Verdict</button></th>
-              <th hlmTh class="hidden w-[34%] sm:table-cell"><span class="sr-only">Répartition</span></th>
+              <th hlmTh class="bar c-exp">Résultats</th>
             </tr>
           </thead>
           <tbody hlmTBody>
             @for (s of families().slice(0, shown()); track s.name) {
               <tr hlmTr class="relative">
-                <td hlmTd class="whitespace-normal"><a class="row-link font-bold" [routerLink]="['/ouvertures', tag(s.name)]">{{ s.label }}</a></td>
-                <td hlmTd class="num text-right">{{ number(s.total) }}</td>
-                <td hlmTd class="num text-right font-bold">{{ percent(s.score) }}</td>
-                <td hlmTd class="num hidden text-right text-muted-foreground md:table-cell">{{ percent(s.score - s.delta) }}</td>
+                <td hlmTd class="whitespace-normal"><a class="row-link" [routerLink]="['/ouvertures', tag(s.name)]">{{ s.label }}</a></td>
+                <td hlmTd class="right num">{{ number(s.total) }}</td>
+                <td hlmTd class="right num"><strong>{{ percent(s.score) }}</strong></td>
+                <td hlmTd class="right num muted c-exp">{{ percent(s.score - s.delta) }}</td>
                 <td hlmTd class="text-center"><ca-verdict class="relative z-10" [value]="s.verdict" /></td>
-                <td hlmTd class="hidden sm:table-cell"><ca-wdl [tally]="s" /></td>
+                <td hlmTd class="bar c-exp"><ca-wdl [tally]="s" /></td>
               </tr>
             } @empty {
-              <tr hlmTr><td hlmTd colspan="6" class="text-muted-foreground">Aucune ouverture ne correspond.</td></tr>
+              <tr hlmTr><td hlmTd colspan="6" class="muted">Aucune ouverture ne correspond.</td></tr>
             }
           </tbody>
         </table>
       </div>
       @if (families().length > shown()) {
-        <button hlmBtn variant="outline" type="button" class="mt-6" (click)="shown.set(shown() + 30)">Afficher plus</button>
+        <button type="button" hlmBtn variant="secondary" class="more" (click)="shown.set(shown() + 30)">Afficher plus</button>
       }
     </section>
   }

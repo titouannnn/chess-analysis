@@ -1,11 +1,9 @@
 import { Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowUpDown, lucideChevronFirst, lucideChevronLast, lucideChevronLeft, lucideChevronRight, lucideCpu } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
-import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { OpeningClassifier, openingFr } from '../../core/chess/openings';
 import { INITIAL_FEN, boardInfo, playUci, pvToSans } from '../../core/chess/position';
 import { MoveTree, PgnError, TreeNode, colorOfPly, moveNumber, readNotation } from '../../core/chess/tree';
@@ -19,6 +17,8 @@ import { Arrow, Board } from '../../ui/board';
 import { EvalBar } from '../../ui/eval-bar';
 import { EvalGraph } from '../../ui/eval-graph';
 import { formatClock, formatDate, formatPercent, formatTimeControl } from '../../ui/format';
+import { Icon } from '../../ui/icon';
+import { Segmented } from '../../ui/segmented';
 import { LiveEngine } from './live-engine';
 import { layoutMoves } from './moves-view';
 
@@ -48,8 +48,8 @@ const FINE: readonly MoveClass[] = ['book', 'best', 'excellent'];
 
 @Component({
   selector: 'ca-analysis',
-  imports: [FormsModule, RouterLink, NgIcon, HlmButton, HlmTextarea, HlmToggleGroupImports, Board, EvalBar, EvalGraph],
-  providers: [LiveEngine, provideIcons({ lucideChevronFirst, lucideChevronLeft, lucideChevronRight, lucideChevronLast, lucideArrowUpDown, lucideCpu })],
+  imports: [FormsModule, RouterLink, HlmButton, HlmCard, HlmTextarea, Board, EvalBar, EvalGraph, Icon, Segmented],
+  providers: [LiveEngine],
   templateUrl: './analysis.html',
   styleUrl: './analysis.css',
   host: { '(window:keydown)': 'onKey($event)' },

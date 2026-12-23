@@ -1,33 +1,41 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideX } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { INITIAL_FEN, playSans } from '../../core/chess/position';
 import { ImportError, isAbort } from '../../core/data/http';
+import { Evaluation } from '../../core/engine/analysis';
 import { LibraryStore } from '../../core/library.store';
 import { Platform, Profile } from '../../core/models';
+import { SettingsStore } from '../../core/settings.store';
 import { Board } from '../../ui/board';
-import { plural } from '../../ui/format';
-import { OPERA_SANS } from './opera';
+import { EvalBar } from '../../ui/eval-bar';
+import { EvalGraph } from '../../ui/eval-graph';
+import { formatNumber, plural } from '../../ui/format';
+import { Icon } from '../../ui/icon';
+import { Segmented } from '../../ui/segmented';
+import { OPERA_CP, OPERA_SANS } from './opera';
 
 const USERNAME = /^[\w-]{2,30}$/;
 const MOVES = playSans(OPERA_SANS);
-/** La position après 9. Fg5 b5, juste avant le sacrifice. */
-const START = 18;
+const EVALS: Evaluation[] = [
+  ...OPERA_CP.map((cp) => ({ cp, depth: 16 })),
+  { mate: 2, depth: 16 },
+  { mate: 1, depth: 16 },
+  { mate: 1, depth: 16 },
+  { over: 'white', depth: 0 },
+];
 
 @Component({
   selector: 'ca-home',
-  imports: [FormsModule, RouterLink, Board, NgIcon, HlmButton, HlmInput, HlmToggleGroupImports],
-  providers: [provideIcons({ lucideX })],
+  imports: [FormsModule, RouterLink, HlmButton, HlmInput, Segmented, Board, EvalBar, EvalGraph, Icon],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   protected readonly library = inject(LibraryStore);
+  protected readonly settings = inject(SettingsStore);
   private readonly router = inject(Router);
 
   protected readonly platforms = [
@@ -39,28 +47,34 @@ export class Home {
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly plural = plural;
+  protected readonly number = formatNumber;
 
-  /* La partie de l'Opéra, rejouée en boucle. */
-  private readonly ply = signal(START);
-  protected readonly playing = signal(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* Partie de démonstration, rejouée en boucle jusqu'à ce que le visiteur prenne la main. */
+  protected readonly evals = EVALS;
+  protected readonly sans = computed(() => OPERA_SANS.map((s) => this.settings.san(s)));
+  protected readonly ply = signal(18);
   protected readonly fen = computed(() => (this.ply() ? MOVES[this.ply() - 1].fen : INITIAL_FEN));
   protected readonly last = computed(() => (this.ply() ? MOVES[this.ply() - 1].uci : null));
+  private timer: ReturnType<typeof setInterval> | undefined;
 
   constructor() {
-    let rest = 0;
-    const timer = setInterval(() => {
-      if (document.hidden || !this.playing()) return;
-      if (this.ply() < MOVES.length) this.ply.update((p) => p + 1);
-      else if (++rest > 3) {
-        rest = 0;
-        this.ply.set(0);
-      }
-    }, 1500);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let rest = 0;
+      this.timer = setInterval(() => {
+        if (document.hidden) return;
+        if (this.ply() < MOVES.length) this.ply.update((p) => p + 1);
+        else if (++rest > 3) {
+          rest = 0;
+          this.ply.set(0);
+        }
+      }, 1400);
+    }
+    inject(DestroyRef).onDestroy(() => clearInterval(this.timer));
   }
 
-  protected toggle(): void {
-    this.playing.update((p) => !p);
+  protected goTo(ply: number): void {
+    clearInterval(this.timer);
+    this.ply.set(ply);
   }
 
   /** Accepte aussi l'adresse d'un profil collée telle quelle. */

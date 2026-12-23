@@ -70,22 +70,24 @@ const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
       stroke: var(--border);
     }
     .tick {
-      fill: var(--muted-foreground);
+      fill: var(--subtle);
       font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
     .line {
       fill: none;
-      stroke: var(--foreground);
-      stroke-width: 2.5;
-      stroke-linejoin: miter;
+      stroke: var(--series);
+      stroke-width: 2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
     }
     .area {
-      fill: var(--muted);
+      fill: var(--series);
+      opacity: 0.1;
     }
     .dot {
-      fill: var(--flag);
-      stroke: var(--background);
+      fill: var(--series);
+      stroke: var(--card);
       stroke-width: 2;
     }
     .end {
@@ -94,7 +96,7 @@ const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
       font-weight: 700;
     }
     .cross {
-      stroke: var(--flag);
+      stroke: var(--input);
     }
     .zero {
       stroke: var(--muted-foreground);
@@ -107,8 +109,9 @@ const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
       display: grid;
       padding: 6px 10px;
       transform: translateX(-50%);
-      background: var(--foreground);
-      color: var(--background);
+      border-radius: var(--radius-s);
+      background: var(--accent);
+      box-shadow: var(--shadow);
       line-height: 1.3;
       text-align: center;
       white-space: nowrap;

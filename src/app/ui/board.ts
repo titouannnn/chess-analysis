@@ -13,10 +13,10 @@ export interface Arrow {
 }
 
 const BRUSHES = {
-  best: { key: 'best', color: '#10211a', opacity: 1, lineWidth: 11 },
-  alt: { key: 'alt', color: '#10211a', opacity: 0.45, lineWidth: 7 },
-  played: { key: 'played', color: '#ef4a23', opacity: 1, lineWidth: 9 },
-  hint: { key: 'hint', color: '#e8a800', opacity: 0.95, lineWidth: 10 },
+  best: { key: 'best', color: '#2b8f79', opacity: 1, lineWidth: 11 },
+  alt: { key: 'alt', color: '#2b8f79', opacity: 0.45, lineWidth: 7 },
+  played: { key: 'played', color: '#d1513b', opacity: 1, lineWidth: 9 },
+  hint: { key: 'hint', color: '#c98a1c', opacity: 0.95, lineWidth: 10 },
 };
 
 @Component({
@@ -78,7 +78,7 @@ const BRUSHES = {
       background: transparent;
     }
     .picker button:hover {
-      background: var(--flag);
+      background: var(--primary);
     }
     .picker piece {
       width: 100%;
@@ -116,7 +116,7 @@ export class Board {
         premovable: { enabled: false },
         draggable: { showGhost: true },
         movable: { free: false, showDests: true, events: { after: (from, to) => this.onMove(from, to) } },
-        drawable: { enabled: true, brushes: { green: b('green', '#0f5c3a'), red: b('red', '#ef4a23'), blue: b('blue', '#3d6fb8'), yellow: b('yellow', '#e8a800'), ...BRUSHES } },
+        drawable: { enabled: true, brushes: { green: b('green', '#2b8f79'), red: b('red', '#d1513b'), blue: b('blue', '#3d6fb8'), yellow: b('yellow', '#c98a1c'), ...BRUSHES } },
       });
       this.api.set(api);
       destroyRef.onDestroy(() => api.destroy());

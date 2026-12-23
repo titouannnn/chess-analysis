@@ -1,6 +1,8 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmCard } from '@spartan-ng/helm/card';
+import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { openingFamily, openingFr, openingTag } from '../../core/chess/openings';
@@ -15,12 +17,11 @@ import { VERDICT_LABELS, performanceRating, verdictOf } from '../../core/stats/v
 import { Board } from '../../ui/board';
 import { Breakdown } from '../../ui/breakdown';
 import { ClockChart } from '../../ui/clock-chart';
-import { FilterPhrase } from '../../ui/filter-phrase';
+import { FilterBar } from '../../ui/filter-bar';
 import { formatDate, formatNumber, formatPercent, plural, signed } from '../../ui/format';
 import { LineChart } from '../../ui/line-chart';
 import { Mosaic } from '../../ui/mosaic';
 import { NoGames } from '../../ui/no-games';
-import { Choice, PhraseSelect } from '../../ui/phrase-select';
 import { ScoreMark } from '../../ui/score-mark';
 import { VerdictMark } from '../../ui/verdict';
 import { WdlBar } from '../../ui/wdl-bar';
@@ -28,9 +29,38 @@ import { WdlBar } from '../../ui/wdl-bar';
 /** Tout ce que l'on sait d'une ouverture, du plus simple au plus fouillé. */
 @Component({
   selector: 'ca-opening-sheet',
-  imports: [RouterLink, HlmButton, HlmTableImports, HlmTabsImports, Board, Breakdown, ClockChart, FilterPhrase, LineChart, Mosaic, NoGames, PhraseSelect, ScoreMark, VerdictMark, WdlBar],
+  imports: [RouterLink, HlmButton, HlmCard, HlmNativeSelectImports, HlmTableImports, HlmTabsImports, Board, Breakdown, ClockChart, FilterBar, LineChart, Mosaic, NoGames, ScoreMark, VerdictMark, WdlBar],
   templateUrl: './opening-sheet.html',
   styles: `
+    .big {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .brief {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 32px;
+    }
+    .brief dt {
+      color: var(--muted-foreground);
+      font-size: 13px;
+    }
+    .brief dd {
+      font-size: 20px;
+      font-weight: 650;
+    }
+    .row-link {
+      color: var(--foreground);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .row-link::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
     .facts > div {
       display: flex;
       align-items: baseline;
@@ -43,7 +73,7 @@ import { WdlBar } from '../../ui/wdl-bar';
       color: var(--muted-foreground);
     }
     .facts dd {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 700;
       text-align: right;
     }
@@ -72,7 +102,7 @@ export class OpeningSheet {
   protected readonly variations = computed(() =>
     (openingStats(this.family())[0]?.variations ?? []).map((v) => ({ ...v, label: shortName(v.name), verdict: verdictOf({ z: v.z, n: v.total }), performance: performanceRating(this.family().filter((g) => g.opening === v.name)) })),
   );
-  protected readonly choices = computed<Choice[]>(() => [{ value: 'all', label: 'toutes variantes' }, ...this.variations().map((v) => ({ value: v.name, label: `${v.label} (${v.total})` }))]);
+  protected readonly choices = computed(() => [{ value: 'all', label: 'Toutes les variantes' }, ...this.variations().map((v) => ({ value: v.name, label: `${v.label} (${v.total})` }))]);
 
   protected readonly report = computed(() => overview(this.games()));
   protected readonly share = computed(() => (this.games().length / this.library.filtered().length) * 100);

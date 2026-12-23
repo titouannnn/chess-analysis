@@ -10,6 +10,6 @@ import { classes } from "@spartan-ng/helm/utils";
 })
 export class HlmDialogTitle {
   constructor() {
-    classes(() => "text-sm font-medium");
+    classes(() => "leading-none font-medium");
   }
 }

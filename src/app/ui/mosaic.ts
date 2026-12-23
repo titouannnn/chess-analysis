@@ -25,7 +25,7 @@ const OUTCOME = { win: 'Victoire', draw: 'Nulle', loss: 'Défaite' };
       (click)="open($event)"
     ></canvas>
     @if (tip(); as t) {
-      <div class="pointer-events-none absolute z-10 bg-foreground px-3 py-1.5 text-[13px] whitespace-nowrap text-background" [style.left.px]="t.x" [style.top.px]="t.y" style="transform: translate(-50%, -100%)">
+      <div class="pointer-events-none absolute z-10 rounded-md bg-accent px-3 py-1.5 text-[13px] whitespace-nowrap shadow-lg" [style.left.px]="t.x" [style.top.px]="t.y" style="transform: translate(-50%, -100%)">
         <b>{{ t.title }}</b> {{ t.text }}
       </div>
     }
@@ -94,14 +94,9 @@ export class Mosaic {
           const [x, y] = [edge(col), edge(row)];
           const [sx, sy] = [edge(col + 1) - x - gap, edge(row + 1) - y - gap];
           ctx.fillStyle = color[g.outcome];
-          if (g.outcome === 'draw' && cell > 8) {
-            // Une nulle, c'est une demi-case.
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(x + sx, y);
-            ctx.lineTo(x, y + sy);
-            ctx.fill();
-          } else ctx.fillRect(x, y, sx, sy);
+          ctx.beginPath();
+          ctx.roundRect(x, y, sx, sy, Math.min(4, sx / 4));
+          ctx.fill();
         }
         if (active !== null) {
           ctx.lineWidth = 2;

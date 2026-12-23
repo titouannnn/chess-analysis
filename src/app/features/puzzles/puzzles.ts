@@ -1,7 +1,8 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmCard } from '@spartan-ng/helm/card';
+import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { openingFr } from '../../core/chess/openings';
 import { boardInfo, playUci } from '../../core/chess/position';
 import { isEquivalent } from '../../core/engine/analysis';
@@ -13,14 +14,15 @@ import { OwnMistake, PuzzlesService } from '../../core/puzzles/puzzles.service';
 import { SettingsStore } from '../../core/settings.store';
 import { Arrow, Board } from '../../ui/board';
 import { formatDate, plural, signed } from '../../ui/format';
-import { Choice, PhraseSelect } from '../../ui/phrase-select';
+import { Icon } from '../../ui/icon';
+import { Segmented } from '../../ui/segmented';
 
 type Mode = 'puzzles' | 'mistakes';
 type Status = 'intro' | 'play' | 'checking' | 'wrong' | 'solved' | 'shown';
 
 @Component({
   selector: 'ca-puzzles',
-  imports: [RouterLink, HlmBadge, HlmButton, Board, PhraseSelect],
+  imports: [RouterLink, HlmButton, HlmCard, HlmNativeSelectImports, Board, Segmented, Icon],
   templateUrl: './puzzles.html',
   styleUrl: './puzzles.css',
 })
@@ -40,10 +42,10 @@ export class Puzzles {
   /** '' : toutes ; 'suggested' : celles du joueur ; sinon une clé d'ouverture. */
   protected readonly opening = signal('');
   protected readonly difficulty = signal<Difficulty>('normal');
-  protected readonly difficulties: Choice<Difficulty>[] = [
-    { value: 'easy', label: 'faciles' },
-    { value: 'normal', label: 'à mon niveau' },
-    { value: 'hard', label: 'difficiles' },
+  protected readonly difficulties: { value: Difficulty; label: string }[] = [
+    { value: 'easy', label: 'Facile' },
+    { value: 'normal', label: 'À mon niveau' },
+    { value: 'hard', label: 'Difficile' },
   ];
 
   private readonly query = computed<PuzzleQuery>(() => {
@@ -71,16 +73,9 @@ export class Puzzles {
     for (const p of this.service.puzzles()) if (p.opening) count.set(p.opening, (count.get(p.opening) ?? 0) + 1);
     return [...count].map(([tag, n]) => ({ tag, label: labelOf(tag), count: n })).sort((a, b) => a.label.localeCompare(b.label, 'fr'));
   });
-  protected readonly modes = computed<Choice<Mode>[]>(() => [
-    { value: 'puzzles', label: 'des puzzles' },
-    { value: 'mistakes', label: `mes propres erreurs (${this.service.mistakes().length})` },
-  ]);
-  protected readonly themeChoices = computed<Choice[]>(() => [{ value: '', label: 'tous les thèmes' }, ...this.themes().map((t) => ({ value: t.key, label: `${t.label} (${t.count})` }))]);
-  protected readonly openingChoices = computed<Choice[]>(() => [
-    { value: '', label: 'toutes les ouvertures' },
-    ...(this.service.suggested().length ? [{ value: 'suggested', label: 'les ouvertures que je joue' }] : []),
-    ...this.service.suggested().map((s) => ({ value: s.tag, label: openingFr(s.name), group: 'Dans vos parties' })),
-    ...this.openings().filter((o) => !this.service.suggested().some((s) => s.tag === o.tag)).map((o) => ({ value: o.tag, label: `${o.label} (${o.count})`, group: 'Autres' })),
+  protected readonly modes = computed(() => [
+    { value: 'puzzles' as Mode, label: 'Puzzles' },
+    { value: 'mistakes' as Mode, label: `Vos erreurs (${this.service.mistakes().length})` },
   ]);
 
   /* ---------- Exercice en cours ---------- */
@@ -116,6 +111,7 @@ export class Puzzles {
   protected readonly signed = signed;
   protected readonly plural = plural;
   protected readonly date = formatDate;
+  protected readonly name = openingFr;
 
   constructor() {
     void this.service.load();

@@ -2,16 +2,16 @@
 
 Importez vos parties Chess.com ou Lichess, voyez ce qui marche dans votre jeu, retrouvez vos erreurs et corrigez-les.
 
-![Bilan](docs/bilan.webp)
+![Tableau de bord](docs/bilan.webp)
 
 Tout se passe dans le navigateur : pas de compte, pas de serveur. Les parties sont enregistrées sur l'appareil et Stockfish y tourne aussi.
 
 ## Ce que fait le site
 
-- **Bilan** : votre classement, une mosaïque où chaque case est une partie, ce qui est à travailler et ce qui marche. Les onglets donnent le détail : adversaires, horaires, séances, pendule, déroulement, phases de jeu, activité.
-- **Ouvertures** : votre répertoire en un seul dessin. La hauteur d'une case dit la fréquence du coup, sa couleur dit s'il vous réussit.
+- **Tableau de bord** : votre classement, vos résultats, ce qui est à travailler et ce qui marche. Les onglets donnent le détail : activité, adversaires, horaires, séances, pendule, déroulement.
+- **Ouvertures** : votre répertoire sur l'échiquier et en arbre. La hauteur d'une case dit la fréquence du coup, sa couleur dit s'il vous réussit.
 - **Fiche d'ouverture** : performance Elo, variantes, sortie du livre, erreurs qui reviennent avec le bon coup, progression, adversaires, pendule, roque, durée, parties.
-- **Labo** : une phrase à compléter pour croiser 14 mesures et 18 critères. L'adresse garde la question, vous pouvez la partager.
+- **Labo** : 14 mesures à croiser avec 18 critères. L'adresse garde la question, vous pouvez la partager.
 - **Analyse** : Stockfish 19, courbe d'avantage, précision, variantes, import PGN et FEN, moteur en direct, rejeu des erreurs.
 - **Puzzles** : 2 174 puzzles à votre niveau, par thème ou par ouverture, et vos propres erreurs en exercices.
 
@@ -59,8 +59,8 @@ src/app/
     stats/    statistiques et constats
   ui/         échiquier, graphiques, composants propres au site
   features/   une page par dossier
-src/ui/       composants shadcn (portage Angular spartan/ui, style Lyra), copiés et modifiables
-src/styles/   thème, échiquier, pièces géométriques
+src/ui/       composants shadcn (portage Angular spartan/ui, style Vega), copiés et modifiables
+src/styles/   thème clair et sombre, échiquier, pièces
 public/
   data/       ouvertures, puzzles, parties de démonstration
   engine/     Stockfish 19 lite (WebAssembly)

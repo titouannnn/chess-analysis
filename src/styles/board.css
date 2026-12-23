@@ -4,8 +4,9 @@
 }
 
 cg-board {
-  background-color: #ebefdf;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%236c9c7c' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z'/%3E%3C/svg%3E");
+  border-radius: 4px;
+  background-color: var(--board-light);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23a07a5c' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z'/%3E%3C/svg%3E");
 }
 
 .passive .cg-wrap cg-board {
@@ -13,27 +14,27 @@ cg-board {
 }
 
 cg-board square.last-move {
-  background: rgb(240 196 60 / 0.62);
+  background: rgb(226 181 74 / 0.5);
 }
 
 cg-board square.selected {
-  background: rgb(16 33 26 / 0.5);
+  background: rgb(58 168 144 / 0.55);
 }
 
 cg-board square.move-dest {
-  background: radial-gradient(rgb(16 33 26 / 0.34) 21%, transparent 22%);
+  background: radial-gradient(rgb(23 24 38 / 0.32) 21%, transparent 22%);
 }
 
 cg-board square.oc.move-dest {
-  background: radial-gradient(transparent 0 79%, rgb(16 33 26 / 0.34) 80%);
+  background: radial-gradient(transparent 0 79%, rgb(23 24 38 / 0.32) 80%);
 }
 
 cg-board square.move-dest:hover {
-  background: rgb(16 33 26 / 0.28);
+  background: rgb(58 168 144 / 0.4);
 }
 
 cg-board square.check {
-  background: radial-gradient(rgb(239 74 35 / 0.95) 0, rgb(239 74 35 / 0.6) 40%, transparent 72%);
+  background: radial-gradient(rgb(224 96 79 / 0.95) 0, rgb(224 96 79 / 0.6) 40%, transparent 72%);
 }
 
 .cg-wrap coords {
@@ -41,7 +42,7 @@ cg-board square.check {
   display: flex;
   opacity: 1;
   color: var(--board-dark);
-  font: 700 11px/1 var(--font-sans);
+  font: 600 11px/1 var(--font);
   pointer-events: none;
 }
 
@@ -79,8 +80,4 @@ cg-board square.check {
 .cg-wrap.orientation-black coords.ranks coord:nth-child(even),
 .cg-wrap.orientation-black coords.files coord:nth-child(even) {
   color: var(--board-light);
-}
-
-.cg-wrap .cg-shapes {
-  opacity: 0.85;
 }

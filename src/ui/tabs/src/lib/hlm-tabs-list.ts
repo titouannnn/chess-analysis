@@ -4,12 +4,12 @@ import { classes } from "@spartan-ng/helm/utils";
 import { type VariantProps, cva } from "class-variance-authority";
 
 export const listVariants = cva(
-  "rounded-none p-[3px] group-data-horizontal/tabs:h-11 data-[variant=line]:rounded-none group/tabs-list text-muted-foreground inline-flex w-fit items-center justify-center group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
+  "rounded-lg p-[3px] group-data-horizontal/tabs:h-9 data-[variant=line]:rounded-none group/tabs-list text-muted-foreground inline-flex w-fit items-center justify-center group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
   {
     variants: {
       variant: {
         default: "bg-muted",
-        line: "gap-5 bg-transparent p-0",
+        line: "gap-1 bg-transparent",
       },
     },
     defaultVariants: {

@@ -1,26 +1,27 @@
 import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowUpDown, lucideChevronFirst, lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
+import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { OpeningClassifier, familyFr, openingFr, openingTag } from '../../core/chess/openings';
 import { INITIAL_FEN, playSans, playUci } from '../../core/chess/position';
 import { OpeningsService } from '../../core/data/openings.service';
 import { LibraryStore } from '../../core/library.store';
 import type { Color } from '../../core/models';
 import { SettingsStore } from '../../core/settings.store';
-import { explore, openingStats } from '../../core/stats/stats';
+import { explore, openingStats, scoreOf } from '../../core/stats/stats';
 import { summarize, verdictOf } from '../../core/stats/verdict';
 import { Board } from '../../ui/board';
-import { FilterPhrase } from '../../ui/filter-phrase';
-import { formatNumber, formatPercent, plural } from '../../ui/format';
+import { FilterBar } from '../../ui/filter-bar';
+import { formatDate, formatNumber, formatPercent, plural } from '../../ui/format';
+import { Icon } from '../../ui/icon';
 import { NoGames } from '../../ui/no-games';
 import { RepertoireTree } from '../../ui/repertoire-tree';
+import { Segmented } from '../../ui/segmented';
 import { VerdictMark } from '../../ui/verdict';
 import { WdlBar } from '../../ui/wdl-bar';
 
@@ -28,27 +29,9 @@ type SortKey = 'total' | 'score' | 'verdict';
 
 @Component({
   selector: 'ca-openings',
-  imports: [FormsModule, RouterLink, NgIcon, HlmButton, HlmInput, HlmNativeSelectImports, HlmTableImports, HlmToggleGroupImports, Board, RepertoireTree, VerdictMark, WdlBar, FilterPhrase, NoGames],
-  providers: [provideIcons({ lucideChevronFirst, lucideChevronLeft, lucideChevronRight, lucideArrowUpDown })],
+  imports: [FormsModule, RouterLink, HlmButton, HlmCard, HlmInput, HlmNativeSelectImports, HlmTableImports, HlmTabsImports, Board, FilterBar, Icon, NoGames, RepertoireTree, Segmented, VerdictMark, WdlBar],
   templateUrl: './openings.html',
-  styles: `
-    .crumbs {
-      display: flex;
-      flex-wrap: wrap;
-      margin: 2px -5px;
-    }
-    .crumbs button {
-      padding: 2px 5px;
-      color: var(--muted-foreground);
-    }
-    .crumbs button:last-child {
-      color: var(--foreground);
-      font-weight: 700;
-    }
-    .crumbs button:hover {
-      background: var(--secondary);
-    }
-  `,
+  styleUrl: './openings.css',
   host: { '(window:keydown)': 'onKey($event)' },
 })
 export class Openings {
@@ -61,6 +44,10 @@ export class Openings {
   private readonly router = inject(Router);
   private readonly book = signal<OpeningClassifier | null>(null);
 
+  protected readonly sides: { value: Color; label: string }[] = [
+    { value: 'white', label: 'Avec les Blancs' },
+    { value: 'black', label: 'Avec les Noirs' },
+  ];
   /** Un arbre mélangeant les deux camps n'aurait pas de sens : on en étudie un à la fois. */
   protected readonly side = linkedSignal<Color>(() => {
     const c = this.library.filters().color;
@@ -91,8 +78,14 @@ export class Openings {
     return m ? { tag: openingTag(m.name), label: familyFr(m.name) } : null;
   });
 
-  private readonly explored = computed(() => explore(this.sideGames(), this.line()));
-  protected readonly moves = computed(() => this.explored().moves);
+  protected readonly explored = computed(() => explore(this.sideGames(), this.line()));
+  protected readonly moves = computed(() => {
+    const { moves, here } = this.explored();
+    return moves.slice(0, 12).map((m) => ({ ...m, share: (m.total / here.total) * 100 }));
+  });
+  protected readonly hereScore = computed(() => scoreOf(this.explored().here));
+  protected readonly toMove = computed(() => (this.line().length % 2 ? 'Noirs' : 'Blancs'));
+  protected readonly sample = computed(() => (this.line().length ? this.explored().games.slice(0, 4) : []));
   protected readonly here = computed(() => summarize(this.explored().games));
   protected readonly crumbs = computed(() => this.line().map((san, i) => ({ text: `${i % 2 ? '' : `${i / 2 + 1}. `}${this.settings.san(san)}`, plies: i + 1 })));
 
@@ -115,6 +108,7 @@ export class Openings {
   protected readonly percent = formatPercent;
   protected readonly number = formatNumber;
   protected readonly plural = plural;
+  protected readonly date = formatDate;
   protected readonly tag = openingTag;
 
   constructor() {

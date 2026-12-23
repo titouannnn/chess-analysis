@@ -11,8 +11,7 @@ export function diffColor(delta: number, n: number): { bg: string; fg: string } 
   const strength = n < 8 ? 0 : Math.abs(delta) < 3 ? 0 : Math.abs(delta) < 7 ? 1 : Math.abs(delta) < 14 ? 2 : 3;
   if (!strength) return { bg: 'var(--diff-0)', fg: 'var(--foreground)' };
   const side = delta > 0 ? 'p' : 'n';
-  const inverted = side === 'p' && strength >= 2;
-  return { bg: `var(--diff-${strength}${side})`, fg: inverted ? 'var(--background)' : side === 'n' && strength >= 2 ? '#10211a' : 'var(--foreground)' };
+  return { bg: `var(--diff-${strength}${side})`, fg: `var(--diff-fg-${strength})` };
 }
 
 /** Le répertoire en un coup d'œil : une colonne par demi-coup, hauteur = part des parties, teinte = résultat. */
@@ -24,7 +23,7 @@ export function diffColor(delta: number, n: number): { bg: string; fg: string } 
       @for (c of cells(); track c.key) {
         <button
           type="button"
-          class="absolute flex flex-col justify-start overflow-hidden text-left"
+          class="absolute flex flex-col justify-start overflow-hidden rounded-[5px] text-left"
           [style]="c.style"
           [class.lit]="active()?.key === c.key"
           (pointerenter)="active.set(c)"
@@ -52,8 +51,8 @@ export function diffColor(delta: number, n: number): { bg: string; fg: string } 
       } @else {
         <span class="inline-flex flex-wrap items-center gap-x-5 gap-y-1">
           <span>Plus une case est haute, plus le coup est joué.</span>
-          <span class="inline-flex items-center gap-2"><i class="size-3" style="background: var(--diff-3n)"></i>sous votre niveau</span>
-          <span class="inline-flex items-center gap-2"><i class="size-3" style="background: var(--diff-3p)"></i>au-dessus</span>
+          <span class="inline-flex items-center gap-2"><i class="size-3 rounded-sm" style="background: var(--diff-3n)"></i>sous votre niveau</span>
+          <span class="inline-flex items-center gap-2"><i class="size-3 rounded-sm" style="background: var(--diff-3p)"></i>au-dessus</span>
         </span>
       }
     </p>
@@ -64,8 +63,8 @@ export function diffColor(delta: number, n: number): { bg: string; fg: string } 
     }
     .lit,
     button:hover {
-      outline: 3px solid var(--foreground);
-      outline-offset: -3px;
+      outline: 2px solid var(--foreground);
+      outline-offset: -2px;
       z-index: 2;
     }
   `,
@@ -99,7 +98,7 @@ export class RepertoireTree {
         px,
         font: Math.min(17, Math.max(11, px * 0.62)),
         share: `${formatPercent(cell.score)} · ${formatNumber(cell.n)}`,
-        style: `left:${(cell.depth / depth) * 100}%;width:calc(${100 / depth}% - 2px);top:${cell.from * h}px;height:${Math.max(3, px)}px;background:${bg};color:${fg}`,
+        style: `left:${(cell.depth / depth) * 100}%;width:calc(${100 / depth}% - 3px);top:${cell.from * h}px;height:${Math.max(3, px)}px;background:${bg};color:${fg}`,
         path: cell.line.map((s, i) => (i % 2 ? '' : `${i / 2 + 1}. `) + this.settings.san(s)).join(' '),
         detail: `${formatNumber(cell.n)} parties, ${formatPercent(cell.score)} des points, ${formatPercent(cell.score - cell.delta)} attendus.`,
         number: `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}`,

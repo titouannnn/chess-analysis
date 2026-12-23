@@ -1,8 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideX } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { filter, map } from 'rxjs';
 import { AnalysisService } from './core/engine/analysis.service';
@@ -11,43 +9,44 @@ import { SettingsStore } from './core/settings.store';
 import { Palette } from './palette';
 import { PlayerMenu } from './player-menu';
 import { plural } from './ui/format';
-import { King } from './ui/king';
-
-/** Les six pages occupent les cases b à g ; a mène à l'accueil, h au joueur. */
-const PAGES = [
-  { path: '/tableau-de-bord', label: 'Bilan', file: 'b' },
-  { path: '/parties', label: 'Parties', file: 'c' },
-  { path: '/ouvertures', label: 'Ouvertures', file: 'd' },
-  { path: '/analyse', label: 'Analyse', file: 'e' },
-  { path: '/puzzles', label: 'Puzzles', file: 'f' },
-  { path: '/labo', label: 'Labo', file: 'g' },
-];
+import { Icon, IconName } from './ui/icon';
 
 @Component({
   selector: 'ca-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, HlmButton, NgIcon, King, Palette, PlayerMenu],
-  providers: [provideIcons({ lucideX })],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, HlmButton, Icon, Palette, PlayerMenu],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: { '(window:keydown)': 'onKey($event)' },
 })
 export class App {
   protected readonly library = inject(LibraryStore);
+  /** Applique le thème dès le démarrage. */
   protected readonly settings = inject(SettingsStore);
+  protected readonly palette = signal(false);
   protected readonly analysis = inject(AnalysisService);
   private readonly router = inject(Router);
 
-  protected readonly pages = PAGES;
+  protected readonly nav: { path: string; label: string; short: string; icon: IconName }[] = [
+    { path: '/tableau-de-bord', label: 'Tableau de bord', short: 'Bilan', icon: 'chart' },
+    { path: '/parties', label: 'Parties', short: 'Parties', icon: 'list' },
+    { path: '/ouvertures', label: 'Ouvertures', short: 'Ouvertures', icon: 'tree' },
+    { path: '/analyse', label: 'Analyse', short: 'Analyse', icon: 'cpu' },
+    { path: '/puzzles', label: 'Puzzles', short: 'Puzzles', icon: 'puzzle' },
+    { path: '/labo', label: 'Labo', short: 'Labo', icon: 'lab' },
+  ];
+
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
-      map((e) => e.urlAfterRedirects.split(/[?#]/)[0]),
+      map((e) => e.urlAfterRedirects),
     ),
     { initialValue: null },
   );
-  protected readonly isHome = computed(() => this.url() === null || this.url() === '/');
-  protected readonly active = computed(() => PAGES.findIndex((p) => this.url()?.startsWith(p.path)));
-  protected readonly palette = signal(false);
+  protected readonly isHome = computed(() => {
+    const u = this.url();
+    return u === null || u.split(/[?#]/)[0] === '/';
+  });
+
   protected readonly plural = plural;
 
   constructor() {

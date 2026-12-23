@@ -1,66 +1,191 @@
 .home {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(50vw, 100dvh);
+  grid-template: auto 1fr / minmax(0, 1fr) minmax(0, min(480px, 62dvh));
+  gap: 32px clamp(32px, 7vw, 104px);
+  max-width: 1160px;
   min-height: 100dvh;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 650 20px/1 var(--font-display);
+}
+
+header img {
+  border-radius: 50%;
 }
 
 .intro {
+  align-self: center;
+}
+
+h1 {
+  max-width: 14ch;
+  font-size: clamp(34px, 4.4vw, 54px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.lead {
+  max-width: 50ch;
+  margin: 18px 0 28px;
+  color: var(--muted-foreground);
+  font-size: 17px;
+}
+
+form {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 480px;
+}
+
+.row {
   display: flex;
-  flex-direction: column;
-  padding: clamp(20px, 3vw, 44px) clamp(16px, 4vw, 72px);
+  gap: 8px;
+  width: 100%;
 }
 
-.title {
-  max-width: 8ch;
-  font-size: clamp(48px, 7.4vw, 124px);
-  font-weight: 850;
-  line-height: 0.86;
-  letter-spacing: -0.045em;
+.row  [data-slot=input],
+.row  [data-slot=button] {
+  min-height: 48px;
 }
 
-/* L'échiquier occupe toute la hauteur et sort du cadre à droite. */
-.stage {
-  position: relative;
-  height: 100dvh;
-  overflow: hidden;
+.row  [data-slot=input] {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
 }
 
-.stage ca-board {
-  width: 100dvh;
+.error {
+  color: var(--loss-text);
 }
 
-figcaption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  z-index: 5;
+.error:empty {
+  display: none;
+}
+
+.loading {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.recent {
+  max-width: 480px;
+  margin-top: 28px;
+}
+
+.recent h2 {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.recent li {
   display: flex;
-  gap: 14px;
-  align-items: baseline;
-  max-width: 460px;
-  padding: 12px 18px 14px;
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 13px;
-  line-height: 1.4;
+  align-items: center;
+  gap: 4px;
+}
+
+.player {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  text-align: left;
+}
+
+.player:hover:not(:disabled) {
+  background: var(--card);
+}
+
+.player > span:last-child {
+  display: grid;
+  line-height: 1.35;
+}
+
+.player img,
+.initial {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.initial {
+  display: grid;
+  place-items: center;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.other {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 28px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.privacy {
+  max-width: 56ch;
+  margin-top: 20px;
+  color: var(--subtle);
+}
+
+figure {
+  display: grid;
+  align-self: center;
+  gap: 12px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.board ca-eval-bar {
+  width: 24px;
 }
 
 @media (max-width: 900px) {
   .home {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: none / minmax(0, 1fr);
+    gap: 28px;
+    max-width: 560px;
+    min-height: 0;
+    padding: 20px 16px 40px;
   }
 
-  .stage {
-    height: auto;
+  .lead {
+    margin: 14px 0 22px;
+    font-size: 16px;
   }
+}
 
-  .stage ca-board {
-    width: 100%;
-  }
-
-  figcaption {
-    position: static;
-    max-width: none;
-    padding-bottom: 28px;
+@media (max-width: 440px) {
+  .row {
+    flex-direction: column;
   }
 }

@@ -53,12 +53,12 @@ const GAP = 2;
       stroke: var(--border);
     }
     .tick {
-      fill: var(--muted-foreground);
+      fill: var(--subtle);
       font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
     .year {
-      fill: var(--foreground);
+      fill: var(--muted-foreground);
     }
     .win {
       fill: var(--win);
@@ -81,8 +81,9 @@ const GAP = 2;
       display: grid;
       padding: 6px 10px;
       transform: translateX(-50%);
-      background: var(--foreground);
-      color: var(--background);
+      border-radius: var(--radius-s);
+      background: var(--accent);
+      box-shadow: var(--shadow);
       font-size: 13px;
       line-height: 1.35;
       text-align: center;
@@ -90,7 +91,7 @@ const GAP = 2;
       pointer-events: none;
     }
     .tip span {
-      opacity: 0.75;
+      color: var(--muted-foreground);
       font-size: 12px;
     }
   `,
@@ -123,7 +124,7 @@ export class ColumnChart {
         const bottom = y(sum) - (j ? GAP : 0);
         sum += bucket[key];
         const top = Math.min(y(sum), bottom - 1);
-        return { key, d: column(x, top, colWidth, bottom - top, 0) };
+        return { key, d: column(x, top, colWidth, bottom - top, j === parts.length - 1 ? 4 : 0) };
       });
       // Seuls les mois portent l'année.
       const year = /\d{4}$/.exec(bucket.title)?.[0] ?? '';

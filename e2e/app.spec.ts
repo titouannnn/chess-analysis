@@ -6,13 +6,13 @@ test.describe('import', () => {
     await page.getByLabel('Pseudo').fill('titouannnnnn');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/tableau-de-bord/);
-    await expect(page.getByTestId('total')).toHaveText('23 parties');
+    await expect(page.getByTestId('total')).toHaveText('23 parties sur 23');
     await expect(page.locator('ca-line-chart svg').first()).toBeVisible();
 
     await page.unrouteAll();
     await page.route(/chess\.com|lichess/, (r) => r.abort());
     await page.reload();
-    await expect(page.getByTestId('total')).toHaveText('23 parties');
+    await expect(page.getByTestId('total')).toHaveText('23 parties sur 23');
   });
 
   test('Lichess : importe le flux de parties', async ({ page }) => {
@@ -21,7 +21,7 @@ test.describe('import', () => {
     await page.getByLabel('Pseudo').fill('joueurtest');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'JoueurTest' })).toBeVisible();
-    await expect(page.getByTestId('total')).toHaveText('60 parties');
+    await expect(page.getByTestId('total')).toHaveText('60 parties sur 60');
   });
 
   test('reconnaît une adresse de profil collée', async ({ page }) => {
@@ -43,7 +43,7 @@ test.describe('import', () => {
 
   test('les anciennes adresses mènent toujours au bon endroit', async ({ page }) => {
     await page.goto('/stats-elo?pseudo=titouannnnnn&platform=chess.com');
-    await expect(page.getByTestId('total')).toHaveText('23 parties');
+    await expect(page.getByTestId('total')).toHaveText('23 parties sur 23');
     await page.goto('/chessboard');
     await expect(page).toHaveURL(/\/analyse$/);
   });
@@ -51,9 +51,9 @@ test.describe('import', () => {
 
 test('les filtres s’appliquent partout', async ({ page }) => {
   await openDemo(page);
-  await page.getByLabel('Couleur jouée').selectOption('black');
-  await expect(page.getByTestId('total')).not.toHaveText('400 parties');
-  const count = (await page.getByTestId('total').textContent())!;
+  await page.getByRole('group', { name: 'Couleur jouée' }).or(page.getByRole('radiogroup', { name: 'Couleur jouée' })).getByText('Noirs').click();
+  await expect(page.getByTestId('total')).not.toHaveText('400 parties sur 400');
+  const count = (await page.getByTestId('total').textContent())!.split(' sur')[0];
   await page.getByRole('link', { name: 'Parties', exact: true }).click();
   await expect(page.getByTestId('matching')).toHaveText(count);
   await page.getByRole('searchbox').fill('sicilienne');
@@ -102,16 +102,16 @@ test('fiche d’ouverture : tous les onglets, et la variante s’applique partou
 test('Labo : la question change les résultats et se garde dans l’adresse', async ({ page }) => {
   await openDemo(page);
   await page.getByRole('link', { name: 'Labo', exact: true }).click();
-  await page.getByLabel('Mesure').selectOption('ecart');
-  await page.getByLabel('Premier critère').selectOption('heure');
+  await page.getByLabel('Mesure', { exact: true }).selectOption('ecart');
+  await page.getByLabel('Par', { exact: true }).selectOption('heure');
   await expect(page).toHaveURL(/mesure=ecart&par=heure/);
   await expect(page.getByTestId('labo-rows').getByRole('button').first()).toContainText(' h');
   await page.getByTestId('labo-rows').getByRole('button').first().click();
   await expect(page.getByTestId('labo-rows').getByRole('link').first()).toBeVisible();
-  await page.getByLabel('Second critère').selectOption('couleur');
+  await page.getByLabel('Puis par').selectOption('couleur');
   await expect(page.getByRole('columnheader', { name: 'Blancs' })).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel('Premier critère')).toHaveValue('heure');
+  await expect(page.getByLabel('Par', { exact: true })).toHaveValue('heure');
 });
 
 test('recherche globale : ouvre une fiche au clavier', async ({ page }) => {
@@ -124,8 +124,8 @@ test('recherche globale : ouvre une fiche au clavier', async ({ page }) => {
 
 test('le menu joueur change le thème et les pièces, et s’en souvient', async ({ page }) => {
   await openDemo(page);
-  await page.getByRole('button', { name: 'Démonstration' }).click();
-  await page.getByText('Case verte').click();
+  await page.getByRole('button', { name: /Préférences/ }).click();
+  await page.getByText('Sombre').click();
   await page.getByText('Géométriques').click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await page.reload();
@@ -211,7 +211,7 @@ test('puzzle : faux coup, puis solution complète', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Indice' })).toBeEnabled();
   await move(page, 'a7', 'a6', 'black');
   await expect(page.getByRole('heading', { name: "a6 n'est pas le bon coup" })).toBeVisible();
-  await expect(page.locator('.rating .down')).toBeVisible();
+  await expect(page.locator('.stats small.down')).toBeVisible();
 
   await expect(page.getByRole('heading', { name: 'Aux Noirs de jouer' })).toBeVisible();
   await move(page, 'a5', 'c3', 'black');

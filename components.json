@@ -1,1 +1,1 @@
-{ "componentsPath": "src/ui", "buildable": false, "generateAs": "entrypoint", "importAlias": "@spartan-ng/helm", "style": "lyra" }
+{ "componentsPath": "src/ui", "buildable": false, "generateAs": "entrypoint", "importAlias": "@spartan-ng/helm", "style": "vega" }

@@ -1,0 +1,122 @@
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tools p {
+  margin-left: auto;
+}
+
+.search {
+  position: relative;
+  flex: 0 1 340px;
+}
+
+.search ca-icon {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  color: var(--subtle);
+}
+
+.search  [data-slot=input] {
+  padding-left: 38px;
+}
+
+.list {
+  padding: 16px 10px;
+}
+
+tbody tr {
+  position: relative;
+}
+
+tbody tr:hover {
+  background: var(--secondary);
+}
+
+.res {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.opp .num {
+  margin-left: 6px;
+}
+
+.opp a {
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Toute la ligne ouvre la partie. */
+.opp a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.opp a:focus-visible {
+  outline: none;
+}
+
+.opp a:focus-visible::after {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.c-opening span {
+  display: block;
+  max-width: 380px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c-tc,
+.date {
+  white-space: nowrap;
+}
+
+.own {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.more {
+  display: flex;
+  margin: 16px auto 0;
+}
+
+@media (max-width: 1080px) {
+  .c-tc {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .search {
+    flex: 1 1 100%;
+  }
+
+  .c-opening,
+  .c-moves {
+    display: none;
+  }
+
+  .opp {
+    width: 50%;
+    overflow-wrap: anywhere;
+  }
+
+  th,
+  td {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+}

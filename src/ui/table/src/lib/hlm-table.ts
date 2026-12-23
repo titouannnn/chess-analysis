@@ -102,7 +102,7 @@ export class HlmTh {
   constructor() {
     classes(
       () =>
-        "text-muted-foreground h-9 px-2 text-start align-middle text-[13px] font-medium whitespace-nowrap [&:has([role=checkbox])]:pe-0",
+        "text-foreground h-10 px-2 text-start align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pe-0",
     );
   }
 }
@@ -119,7 +119,7 @@ export class HlmTh {
 export class HlmTd {
   constructor() {
     classes(
-      () => "px-2 py-2.5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
+      () => "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
     );
   }
 }
@@ -135,6 +135,6 @@ export class HlmTd {
 })
 export class HlmCaption {
   constructor() {
-    classes(() => "text-muted-foreground mt-4 text-xs");
+    classes(() => "text-muted-foreground mt-4 text-sm");
   }
 }

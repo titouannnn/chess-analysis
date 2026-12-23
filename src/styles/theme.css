@@ -1,127 +1,140 @@
-/*
- * Encre, blanc, vert de l'échiquier de tournoi, et un seul rouge : le drapeau de la pendule.
- * Le thème sombre n'est pas du noir : c'est la case verte.
- */
+/* Encre bleu nuit, crème et bronze : les teintes du logo. Les noms sont ceux de shadcn. */
 :root {
   color-scheme: light;
-  --radius: 0;
-  --background: #ffffff;
-  --foreground: #10211a;
+  --radius: 0.625rem;
+  --radius-s: 8px;
+  --rail: 224px;
+  --shadow: 0 12px 32px rgb(40 38 70 / 0.16);
+  --background: #f1f0f5;
   --card: #ffffff;
-  --card-foreground: #10211a;
-  --popover: #ffffff;
-  --popover-foreground: #10211a;
-  --primary: #10211a;
-  --primary-foreground: #ffffff;
-  --secondary: #e6eddf;
-  --secondary-foreground: #10211a;
-  --muted: #eff3eb;
-  --muted-foreground: #54645b;
-  --accent: #e6eddf;
-  --accent-foreground: #10211a;
-  --destructive: #c4310f;
-  --border: #d3dccf;
-  --input: #a9b8ab;
-  --ring: #1a6b46;
-
-  --field: #1a6b46;
-  --field-foreground: #ffffff;
-  --flag: #ef4a23;
-  --flag-text: #c4310f;
-
-  /* Résultats : encre pour les points pris, rouge pour les points perdus. */
-  --win: #10211a;
-  --draw: #a3b1a3;
-  --loss: #ef4a23;
-
-  /* Écart à l'attendu : du rouge à l'encre, en passant par le neutre. */
-  --diff-3n: #ef4a23;
-  --diff-2n: #f58c70;
-  --diff-1n: #f9cbbd;
-  --diff-0: #e4eae0;
-  --diff-1p: #b3c2b8;
-  --diff-2p: #64786c;
-  --diff-3p: #10211a;
-
-  --q-best: #1a6b46;
-  --q-book: #8a958c;
-  --q-inaccuracy: #b98900;
-  --q-mistake: #db6a12;
-  --q-blunder: #d63a14;
-
-  --heat-0: #eff3eb;
-  --heat-1: #c9dccb;
-  --heat-2: #8dbb9c;
-  --heat-3: #46916b;
-  --heat-4: #12593a;
-
-  --square-light: #e6eddf;
-  --square-dark: #1a6b46;
-  --board-light: #ebefdf;
-  --board-dark: #6c9c7c;
+  --secondary: #f1f0f5;
+  --accent: #e3e2eb;
+  --border: #dfdde8;
+  --input: #b9b6c8;
+  --foreground: #21222f;
+  --muted-foreground: #565769;
+  --subtle: #666779;
+  --primary: #6f4326;
+  --primary-hover: #57331b;
+  --primary-foreground: #fff7f0;
+  --brand: #87512d;
+  --brand-soft: #f5e8dd;
+  --ring: #87512d;
+  --win: #0f8a72;
+  --draw: #b4b4c4;
+  --loss: #c8452f;
+  --win-text: #0a6b58;
+  --loss-text: #ad3520;
+  --win-soft: #dcf0eb;
+  --loss-soft: #fae3de;
+  --series: #a5673a;
+  --q-book: #94694a;
+  --q-best: #0f8a72;
+  --q-good: #85889b;
+  --q-inaccuracy: #b07d00;
+  --q-mistake: #c96418;
+  --q-blunder: #c8452f;
+  --heat-0: #ecebf2;
+  --heat-1: #f0d9c6;
+  --heat-2: #deb18e;
+  --heat-3: #c1875a;
+  --heat-4: #935528;
+  --board-light: #ecdccb;
+  --board-dark: #a07a5c;
   --eval-white: #ffffff;
-  --eval-black: #10211a;
+  --eval-black: #2b2c3c;
+  --radius-s: 8px;
+  --font: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', var(--font);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--loss-text);
+
+  /* Écart au score attendu : du corail au vert, en passant par le neutre. */
+  --diff-3n: #c8452f;
+  --diff-2n: #e39382;
+  --diff-1n: #f3d3cb;
+  --diff-0: #ecebf2;
+  --diff-1p: #cbe5de;
+  --diff-2p: #84c0b1;
+  --diff-3p: #0b7a65;
+  --diff-fg-1: #21222f;
+  --diff-fg-2: #21222f;
+  --diff-fg-3: #ffffff;
+  --heat-fg-0: #21222f;
+  --heat-fg-1: #21222f;
+  --heat-fg-2: #21222f;
+  --heat-fg-3: #14151f;
+  --heat-fg-4: #ffffff;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0b2f22;
-  --foreground: #f3f7ec;
-  --card: #0f3a2a;
-  --card-foreground: #f3f7ec;
-  --popover: #123f2e;
-  --popover-foreground: #f3f7ec;
-  --primary: #f3f7ec;
-  --primary-foreground: #0b2f22;
-  --secondary: #194b37;
-  --secondary-foreground: #f3f7ec;
-  --muted: #133f2e;
-  --muted-foreground: #a9c4b3;
-  --accent: #1c523c;
-  --accent-foreground: #f3f7ec;
-  --destructive: #ff8b6b;
-  --border: #235742;
-  --input: #3f7a60;
-  --ring: #f3f7ec;
+  --shadow: 0 12px 32px rgb(5 5 15 / 0.45);
+  --background: #171826;
+  --card: #1f2131;
+  --secondary: #292b3e;
+  --accent: #35384e;
+  --border: #30334a;
+  --input: #484c68;
+  --foreground: #f3eae2;
+  --muted-foreground: #b5b3c2;
+  --subtle: #918fa3;
+  --primary: #e9cdb5;
+  --primary-hover: #f5dfcc;
+  --primary-foreground: #2a1c12;
+  --brand: #e3b48d;
+  --brand-soft: #3a302f;
+  --ring: #e9cdb5;
+  --win: #3aa890;
+  --draw: #62667f;
+  --loss: #e0604f;
+  --win-text: #63c9b1;
+  --loss-text: #f08d7e;
+  --win-soft: #1e3a3b;
+  --loss-soft: #41282f;
+  --series: #d0915a;
+  --q-book: #b08a68;
+  --q-best: #3aa890;
+  --q-good: #7c8197;
+  --q-inaccuracy: #dcab38;
+  --q-mistake: #e5853f;
+  --q-blunder: #e0604f;
+  --heat-0: #24263a;
+  --heat-1: #45362f;
+  --heat-2: #6e4e39;
+  --heat-3: #9d6c45;
+  --heat-4: #d0915a;
+  --eval-white: #f3eae2;
+  --eval-black: #0f101a;
 
-  --field: #f3f7ec;
-  --field-foreground: #0b2f22;
-  --flag: #ff6a45;
-  --flag-text: #ff9478;
-
-  --win: #f3f7ec;
-  --draw: #5d8872;
-  --loss: #ff6a45;
-
-  --diff-3n: #ff6a45;
-  --diff-2n: #d57d5f;
-  --diff-1n: #74593f;
-  --diff-0: #1c523c;
-  --diff-1p: #426a57;
-  --diff-2p: #a5c0b0;
-  --diff-3p: #f3f7ec;
-
-  --q-best: #6fd0a0;
-  --q-book: #7c9c8b;
-  --q-inaccuracy: #f0c04a;
-  --q-mistake: #ff9d4d;
-  --q-blunder: #ff6a45;
-
-  --heat-0: #113b2b;
-  --heat-1: #21553f;
-  --heat-2: #3f8063;
-  --heat-3: #82b89a;
-  --heat-4: #f3f7ec;
-
-  --square-light: #1c523c;
-  --square-dark: #072419;
-  --board-light: #e4ebd7;
-  --board-dark: #5f9273;
-  --eval-black: #061c14;
+  --diff-3n: #e0604f;
+  --diff-2n: #a5574f;
+  --diff-1n: #5f3c44;
+  --diff-0: #2f3247;
+  --diff-1p: #2b5254;
+  --diff-2p: #2f7a6d;
+  --diff-3p: #3aa890;
+  --diff-fg-1: #f3eae2;
+  --diff-fg-2: #ffffff;
+  --diff-fg-3: #14151f;
+  --heat-fg-0: #f3eae2;
+  --heat-fg-1: #f3eae2;
+  --heat-fg-2: #ffffff;
+  --heat-fg-3: #ffffff;
+  --heat-fg-4: #14151f;
 }
 
 @theme inline {
-  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-sans: var(--font);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 3px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -140,167 +153,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-field: var(--field);
-  --color-field-foreground: var(--field-foreground);
-  --color-flag: var(--flag);
-  --color-flag-text: var(--flag-text);
+  --color-brand: var(--brand);
   --color-win: var(--win);
   --color-draw: var(--draw);
   --color-loss: var(--loss);
-}
-
-@layer base {
-  * {
-    border-color: var(--border);
-  }
-
-  body {
-    background: var(--background);
-    color: var(--foreground);
-    font: 400 15px/1.5 var(--font-sans);
-    font-stretch: 100%;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* Une seule famille : très large pour les titres et les chiffres, étroite pour les étiquettes. */
-  h1,
-  .display {
-    font-stretch: 125%;
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    line-height: 0.95;
-    text-wrap: balance;
-  }
-
-  h1 {
-    font-size: clamp(34px, 5.2vw, 68px);
-  }
-
-  h2 {
-    font-size: 22px;
-    font-stretch: 118%;
-    font-weight: 750;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-
-  h3 {
-    font-size: 15px;
-    font-weight: 700;
-  }
-
-  button:not(:disabled),
-  select:not(:disabled) {
-    cursor: pointer;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-
-  ::selection {
-    background: var(--flag);
-    color: #10211a;
-  }
-
-  router-outlet + * {
-    display: block;
-  }
-}
-
-@utility num {
-  font-variant-numeric: tabular-nums;
-}
-
-@utility narrow {
-  font-stretch: 82%;
-}
-
-@utility page {
-  max-width: 1320px;
-  margin-inline: auto;
-  padding: clamp(24px, 4vw, 52px) clamp(16px, 3vw, 40px) 80px;
-}
-
-@utility link {
-  color: var(--foreground);
-  text-decoration: underline;
-  text-decoration-color: var(--flag);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-  cursor: pointer;
-
-  &:hover {
-    text-decoration-thickness: 4px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Barre d'onglets qui défile sur petit écran, avec son filet sur toute la largeur. */
-@utility scroller {
-  width: 100% !important;
-  justify-content: flex-start !important;
-  overflow-x: auto;
-  overflow-y: hidden;
-  border-bottom: 1px solid var(--border);
-  scrollbar-width: none;
-
-  & > button {
-    flex: 0 0 auto;
-    height: 100%;
-  }
-}
-
-@layer components {
-  /* Couleur jouée : une case blanche ou noire. */
-  .side {
-    display: inline-block;
-    flex: none;
-    width: 12px;
-    height: 12px;
-    box-shadow: inset 0 0 0 1.5px var(--muted-foreground);
-  }
-
-  .side.white {
-    background: #fff;
-  }
-
-  .side.black {
-    background: #10211a;
-  }
-
-  /* Toute la ligne du tableau est cliquable. */
-  .row-link::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-  }
-
-  .row-link:focus-visible {
-    outline: none;
-  }
-
-  .row-link:focus-visible::after {
-    outline: 2px solid var(--ring);
-    outline-offset: -2px;
-  }
-
-  .sort:hover,
-  [aria-sort] .sort {
-    color: var(--foreground);
-    text-decoration: underline;
-    text-decoration-color: var(--flag);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 5px;
-  }
 }

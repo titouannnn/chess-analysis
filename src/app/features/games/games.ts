@@ -2,6 +2,7 @@ import { Component, computed, inject, linkedSignal, signal } from '@angular/core
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -10,10 +11,10 @@ import { ANALYSIS_LEVELS, AnalysisService } from '../../core/engine/analysis.ser
 import { LibraryStore } from '../../core/library.store';
 import { Game, OUTCOME_LABELS, Outcome, TERMINATION_LABELS, TIME_CLASS_LABELS } from '../../core/models';
 import { SettingsStore } from '../../core/settings.store';
-import { FilterPhrase } from '../../ui/filter-phrase';
-import { formatDate, formatPercent, formatTimeControl, moveCount, plural } from '../../ui/format';
+import { FilterBar } from '../../ui/filter-bar';
+import { formatDate, formatNumber, formatPercent, formatTimeControl, moveCount, plural } from '../../ui/format';
+import { Icon } from '../../ui/icon';
 import { NoGames } from '../../ui/no-games';
-import { ScoreMark } from '../../ui/score-mark';
 
 type SortKey = 'date' | 'opponent' | 'moves' | 'accuracy';
 const PAGE = 50;
@@ -23,8 +24,9 @@ const strip = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]
 
 @Component({
   selector: 'ca-games',
-  imports: [FormsModule, RouterLink, HlmButton, HlmInput, HlmNativeSelectImports, HlmTableImports, FilterPhrase, NoGames, ScoreMark],
+  imports: [FormsModule, RouterLink, HlmButton, HlmCard, HlmInput, HlmNativeSelectImports, HlmTableImports, FilterBar, NoGames, Icon],
   templateUrl: './games.html',
+  styleUrl: './games.css',
 })
 export class Games {
   protected readonly library = inject(LibraryStore);
@@ -78,6 +80,7 @@ export class Games {
   ];
 
   protected readonly plural = plural;
+  protected readonly number = formatNumber;
   protected readonly percent = formatPercent;
   protected readonly date = formatDate;
   protected readonly timeControl = (g: Game): string => `${TIME_CLASS_LABELS[g.timeClass]} ${formatTimeControl(g.timeControl)}`;

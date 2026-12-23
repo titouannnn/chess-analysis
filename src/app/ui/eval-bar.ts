@@ -19,8 +19,9 @@ import type { Color } from '../core/models';
       position: relative;
       height: 100%;
       overflow: hidden;
+      border-radius: 4px;
       background: var(--eval-black);
-      box-shadow: inset 0 0 0 1px var(--eval-black);
+      box-shadow: inset 0 0 0 1px var(--border);
     }
     i {
       position: absolute;
@@ -34,9 +35,8 @@ import type { Color } from '../core/models';
     span {
       position: absolute;
       inset: 5px 0 auto;
-      color: #fff;
+      color: #f3eae2;
       font-size: 11px;
-      font-stretch: 85%;
       font-weight: 700;
       line-height: 1;
       text-align: center;
@@ -44,7 +44,7 @@ import type { Color } from '../core/models';
     /* Le score s'affiche du côté du camp qui a l'avantage. */
     .on-white {
       inset: auto 0 5px;
-      color: #10211a;
+      color: #21222f;
     }
     .flipped span {
       inset: auto 0 5px;

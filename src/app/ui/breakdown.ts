@@ -16,7 +16,7 @@ import { WdlBar } from './wdl-bar';
   host: { class: 'block min-w-0' },
   template: `
     @if (title()) {
-      <h3 class="mb-2">{{ title() }}</h3>
+      <h3 class="mb-1">{{ title() }}</h3>
     }
     <div hlmTableContainer>
       <table hlmTable>

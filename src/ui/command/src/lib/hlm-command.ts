@@ -20,7 +20,7 @@ export class HlmCommand {
   constructor() {
     classes(
       () =>
-        "bg-popover text-popover-foreground rounded-none flex size-full flex-col overflow-hidden",
+        "bg-popover text-popover-foreground rounded-xl! p-1 flex size-full flex-col overflow-hidden",
     );
   }
 }

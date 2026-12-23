@@ -22,11 +22,17 @@
       "@spartan-ng/helm/badge": [
         "./src/ui/badge/src/index.ts"
       ],
+      "@spartan-ng/helm/card": [
+        "./src/ui/card/src/index.ts"
+      ],
       "@spartan-ng/helm/input": [
         "./src/ui/input/src/index.ts"
       ],
       "@spartan-ng/helm/native-select": [
         "./src/ui/native-select/src/index.ts"
+      ],
+      "@spartan-ng/helm/textarea": [
+        "./src/ui/textarea/src/index.ts"
       ],
       "@spartan-ng/helm/table": [
         "./src/ui/table/src/index.ts"
@@ -48,9 +54,6 @@
       ],
       "@spartan-ng/helm/input-group": [
         "./src/ui/input-group/src/index.ts"
-      ],
-      "@spartan-ng/helm/textarea": [
-        "./src/ui/textarea/src/index.ts"
       ],
       "@spartan-ng/helm/dialog": [
         "./src/ui/dialog/src/index.ts"

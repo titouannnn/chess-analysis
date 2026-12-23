@@ -16,12 +16,12 @@ import { classes } from "@spartan-ng/helm/utils";
   },
   template: `
     <hlm-input-group
-      class="bg-input/30 border-input/30 h-12 border-none shadow-none! *:data-[slot=input-group-addon]:ps-2!"
+      class="bg-input/30 border-input/30 h-8! rounded-lg! shadow-none! *:data-[slot=input-group-addon]:pl-2!"
     >
       <input
         brnCommandInput
         data-slot="command-input"
-        class="w-full text-base outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+        class="w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
         [id]="inputId()"
         [placeholder]="placeholder()"
       />
@@ -40,6 +40,6 @@ export class HlmCommandInput {
   public readonly placeholder = input<string>("");
 
   constructor() {
-    classes(() => "border-b pb-0");
+    classes(() => "p-1 pb-0");
   }
 }

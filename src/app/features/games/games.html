@@ -1,8 +1,9 @@
 <div class="page">
-  <div class="flex flex-wrap items-end justify-between gap-6">
+  <div class="page-head">
     <h1>Parties</h1>
     @if (library.games().length) {
-      <button hlmBtn type="button" (click)="analyseBatch()" [disabled]="analysis.batchRunning() || !toAnalyse().length" [title]="'Analyse Stockfish, ' + levelHint()">
+      <button type="button" hlmBtn variant="secondary" (click)="analyseBatch()" [disabled]="analysis.batchRunning() || !toAnalyse().length" [title]="'Analyse Stockfish, ' + levelHint()">
+        <ca-icon name="cpu" [size]="18" />
         @if (analysis.batch(); as b) {
           Analyse {{ b.done }}/{{ b.total }}
         } @else if (toAnalyse().length) {
@@ -13,76 +14,78 @@
       </button>
     }
   </div>
+
   @if (library.games().length) {
-    <ca-filter-phrase class="mt-4" />
+    <ca-filter-bar />
   }
 
   @if (!library.filtered().length) {
     <ca-no-games />
   } @else {
-    <div class="mt-8 mb-5 flex flex-wrap items-center gap-2">
-      <label class="w-full sm:w-80">
+    <div class="tools">
+      <label class="search">
         <span class="sr-only">Rechercher</span>
+        <ca-icon name="search" [size]="18" />
         <input hlmInput type="search" placeholder="Adversaire, ouverture ou code ECO" [ngModel]="query()" (ngModelChange)="query.set($event)" />
       </label>
       <hlm-native-select aria-label="Résultat" [value]="outcome()" (valueChange)="outcome.set($any($event))">
-        @for (o of outcomes; track o.value) {
-          <option [value]="o.value">{{ o.label }}</option>
-        }
-      </hlm-native-select>
-      <p class="ml-auto text-sm text-muted-foreground" aria-live="polite" data-testid="matching">{{ plural(matching().length, 'partie') }}</p>
+          @for (o of outcomes; track o.value) {
+            <option [value]="o.value">{{ o.label }}</option>
+          }
+        </hlm-native-select>
+      <p class="muted" aria-live="polite" data-testid="matching">{{ plural(matching().length, 'partie') }}</p>
     </div>
 
     @if (matching().length) {
-      <div hlmTableContainer>
+      <div hlmCard class="list">
         <table hlmTable>
           <thead hlmTHead>
             <tr hlmTr>
               <th hlmTh><span class="sr-only">Résultat</span></th>
               <th hlmTh [attr.aria-sort]="ariaSort('opponent')"><button type="button" class="sort" (click)="sortBy('opponent')">Adversaire</button></th>
-              <th hlmTh class="hidden md:table-cell">Ouverture</th>
-              <th hlmTh class="hidden lg:table-cell">Cadence</th>
-              <th hlmTh class="hidden text-right md:table-cell" [attr.aria-sort]="ariaSort('moves')"><button type="button" class="sort" (click)="sortBy('moves')">Coups</button></th>
-              <th hlmTh class="text-right" [attr.aria-sort]="ariaSort('accuracy')"><button type="button" class="sort" (click)="sortBy('accuracy')">Précision</button></th>
-              <th hlmTh class="text-right" [attr.aria-sort]="ariaSort('date')"><button type="button" class="sort" (click)="sortBy('date')">Date</button></th>
+              <th hlmTh class="c-opening">Ouverture</th>
+              <th hlmTh class="c-tc">Cadence</th>
+              <th hlmTh class="right c-moves" [attr.aria-sort]="ariaSort('moves')"><button type="button" class="sort" (click)="sortBy('moves')">Coups</button></th>
+              <th hlmTh class="right" [attr.aria-sort]="ariaSort('accuracy')"><button type="button" class="sort" (click)="sortBy('accuracy')">Précision</button></th>
+              <th hlmTh class="right" [attr.aria-sort]="ariaSort('date')"><button type="button" class="sort" (click)="sortBy('date')">Date</button></th>
             </tr>
           </thead>
           <tbody hlmTBody>
             @for (r of visible(); track r.game.id) {
-              <tr hlmTr class="relative">
+              <tr hlmTr>
                 <td hlmTd>
-                  <span class="flex items-center gap-2.5" [title]="result(r.game)">
-                    <ca-score [outcome]="r.game.outcome" />
-                    <i class="side" [class]="r.game.color" role="img" [attr.aria-label]="r.game.color === 'white' ? 'Avec les Blancs' : 'Avec les Noirs'"></i>
+                  <span class="res">
+                    <span class="outcome" [class]="'outcome-' + r.game.outcome" [title]="result(r.game)">{{ r.game.outcome === 'win' ? 'V' : r.game.outcome === 'loss' ? 'D' : 'N' }}</span>
+                    <span class="piece-dot" [class]="r.game.color" [title]="r.game.color === 'white' ? 'Avec les Blancs' : 'Avec les Noirs'"></span>
                   </span>
                 </td>
-                <td hlmTd class="w-1/2 whitespace-normal md:w-auto">
-                  <a class="row-link font-bold" [routerLink]="['/analyse', r.game.id]">{{ r.game.opponent }}</a>
-                  <span class="num ml-2 text-muted-foreground">{{ r.game.opponentRating || '' }}</span>
+                <td hlmTd class="opp">
+                  <a [routerLink]="['/analyse', r.game.id]">{{ r.game.opponent }}</a>
+                  <span class="muted num">{{ r.game.opponentRating || '' }}</span>
                 </td>
-                <td hlmTd class="hidden max-w-[380px] truncate text-muted-foreground md:table-cell">{{ r.opening }}</td>
-                <td hlmTd class="hidden text-muted-foreground lg:table-cell">{{ timeControl(r.game) }}</td>
-                <td hlmTd class="num hidden text-right md:table-cell">{{ r.moves }}</td>
-                <td hlmTd class="num text-right">
+                <td hlmTd class="c-opening muted"><span>{{ r.opening }}</span></td>
+                <td hlmTd class="c-tc muted">{{ timeControl(r.game) }}</td>
+                <td hlmTd class="right num c-moves">{{ r.moves }}</td>
+                <td hlmTd class="right num">
                   @if (r.accuracy !== null) {
-                    <span [class.font-bold]="r.analysed" [title]="r.analysed ? 'Analysée ici' : 'Précision fournie par la plateforme'">{{ percent(r.accuracy) }}</span>
+                    <span [class.own]="r.analysed" [title]="r.analysed ? 'Analysée ici' : 'Précision fournie par la plateforme'">{{ percent(r.accuracy) }}</span>
                   } @else {
-                    <span class="text-muted-foreground">–</span>
+                    <span class="muted">–</span>
                   }
                 </td>
-                <td hlmTd class="num text-right text-muted-foreground">{{ date(r.game.date) }}</td>
+                <td hlmTd class="right num muted date">{{ date(r.game.date) }}</td>
               </tr>
             }
           </tbody>
         </table>
+        @if (matching().length > limit()) {
+          <button type="button" hlmBtn variant="secondary" class="more" (click)="more()">Afficher plus</button>
+        }
       </div>
-      @if (matching().length > limit()) {
-        <button hlmBtn variant="outline" type="button" class="mt-6" (click)="more()">Afficher plus</button>
-      }
     } @else {
-      <div class="grid max-w-xl justify-items-start gap-4 bg-secondary p-8">
-        <h2>Aucune partie ne correspond</h2>
-        <button hlmBtn type="button" (click)="query.set(''); outcome.set('all')">Effacer la recherche</button>
+      <div class="empty">
+        <strong>Aucune partie ne correspond</strong>
+        <button type="button" hlmBtn variant="secondary" (click)="query.set(''); outcome.set('all')">Effacer la recherche</button>
       </div>
     }
   }

@@ -12,10 +12,10 @@ import { fillGaps, mainTimeClass } from './stats/stats';
 export type Period = '30d' | '90d' | '1y' | 'all';
 
 export const PERIODS: readonly { value: Period; label: string; days: number }[] = [
-  { value: 'all', label: 'depuis toujours', days: Infinity },
-  { value: '1y', label: 'depuis un an', days: 365 },
-  { value: '90d', label: 'depuis trois mois', days: 90 },
-  { value: '30d', label: 'depuis un mois', days: 30 },
+  { value: '30d', label: '30 jours', days: 30 },
+  { value: '90d', label: '3 mois', days: 90 },
+  { value: '1y', label: '1 an', days: 365 },
+  { value: 'all', label: 'Tout', days: Infinity },
 ];
 
 export interface Filters {
