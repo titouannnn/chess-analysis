@@ -1,0 +1,137 @@
+<div class="page">
+  <div class="page-head"><h1>Ouvertures</h1></div>
+
+  @if (library.games().length) {
+    <ca-filter-bar />
+  }
+
+  @if (!library.filtered().length) {
+    <ca-no-games />
+  } @else {
+    <div class="explorer">
+      <div class="board">
+        <ca-board [fen]="fen()" [lastMove]="last()" [orientation]="orientation()" movable="both" (played)="play($event)" />
+        <div class="controls">
+          <button type="button" class="icon-btn" aria-label="Position de départ" (click)="goTo(0)" [disabled]="!line().length"><ca-icon name="first" /></button>
+          <button type="button" class="icon-btn" aria-label="Coup précédent" (click)="goTo(line().length - 1)" [disabled]="!line().length"><ca-icon name="left" /></button>
+          <button type="button" class="icon-btn" aria-label="Coup le plus joué" title="Coup le plus joué" (click)="push(moves()[0].san)" [disabled]="!moves().length"><ca-icon name="right" /></button>
+          <button type="button" class="icon-btn" aria-label="Retourner l'échiquier" (click)="flip()"><ca-icon name="flip" /></button>
+          <button type="button" class="btn btn-sm" (click)="analyse()" [disabled]="!line().length">Ouvrir dans l'analyse</button>
+        </div>
+        @if (sample().length) {
+          <h3 class="sample-title">Dernières parties dans cette ligne</h3>
+          <ul class="sample">
+            @for (g of sample(); track g.id) {
+              <li>
+                <a [routerLink]="['/analyse', g.id]">
+                  <span class="outcome" [class]="'outcome-' + g.outcome">{{ g.outcome === 'win' ? 'V' : g.outcome === 'loss' ? 'D' : 'N' }}</span>
+                  <span>{{ g.opponent }}</span>
+                  <span class="muted num">{{ date(g.date) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <section class="card" aria-labelledby="position">
+        <h2 id="position">{{ name() }}</h2>
+        <p class="crumbs num">
+          @for (c of crumbs(); track c.plies) {
+            <button type="button" (click)="goTo(c.plies)">{{ c.text }}</button>
+          } @empty {
+            <span class="muted">Jouez un coup sur l'échiquier ou choisissez-en un ci-dessous.</span>
+          }
+        </p>
+
+        @if (explored().here.total) {
+          <div class="here">
+            <strong class="num">{{ percent(hereScore()) }}</strong>
+            <span class="muted">des points sur {{ plural(explored().here.total, 'partie') }}</span>
+            <ca-wdl [tally]="explored().here" />
+          </div>
+          @if (moves().length) {
+            <table class="table">
+              <thead>
+                <tr><th>{{ toMove() }}</th><th class="right">Parties</th><th class="right">Points</th><th>Vos résultats</th></tr>
+              </thead>
+              <tbody>
+                @for (m of moves(); track m.san) {
+                  <tr>
+                    <td><button type="button" class="move" (click)="push(m.san)">{{ settings.san(m.san) }}</button></td>
+                    <td class="right num">{{ number(m.total) }} <span class="muted share">{{ percent(m.share) }}</span></td>
+                    <td class="right num">{{ percent(m.score) }}</td>
+                    <td class="bar"><ca-wdl [tally]="m" /></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        } @else {
+          <p class="none">Vous n'avez jamais eu cette position. <button type="button" class="link" (click)="goTo(line().length - 1)">Revenir d'un coup</button></p>
+        }
+      </section>
+    </div>
+
+    <section class="card all">
+      <div class="card-head">
+        <h2>Toutes vos ouvertures</h2>
+        <div class="tools">
+          <label><span class="sr-only">Rechercher une ouverture</span><input class="input" type="search" placeholder="Rechercher" [ngModel]="search()" (ngModelChange)="search.set($event)" /></label>
+          <label>
+            <span class="sr-only">Nombre minimum de parties</span>
+            <select class="input" [ngModel]="minGames()" (ngModelChange)="minGames.set(+$event)">
+              <option [value]="1">Toutes</option>
+              <option [value]="3">3 parties et plus</option>
+              <option [value]="10">10 parties et plus</option>
+              <option [value]="30">30 parties et plus</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Ouverture</th>
+            <th class="right" [attr.aria-sort]="ariaSort('total')"><button type="button" (click)="sortBy('total')">Parties</button></th>
+            <th class="right" [attr.aria-sort]="ariaSort('score')"><button type="button" (click)="sortBy('score')">Points</button></th>
+            <th class="right c-exp" title="Ce que prédit l'écart de classement avec vos adversaires">Attendu</th>
+            <th class="bar">Résultats</th>
+            <th><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of families().slice(0, shown()); track s.name) {
+            <tr [class.open]="expanded() === s.name">
+              <td>
+                <button type="button" class="family" (click)="toggle(s)" [attr.aria-expanded]="expanded() === s.name"><ca-icon name="right" [size]="14" />{{ s.label }}</button>
+              </td>
+              <td class="right num">{{ number(s.total) }}</td>
+              <td class="right num"><strong>{{ percent(s.score) }}</strong></td>
+              <td class="right num muted c-exp">{{ percent(s.score - s.delta) }}</td>
+              <td class="bar"><ca-wdl [tally]="s" /></td>
+              <td class="right"><a class="train" routerLink="/puzzles" [queryParams]="{ ouverture: tag(s.name) }">Puzzles</a></td>
+            </tr>
+            @if (expanded() === s.name) {
+              @for (v of s.variations.slice(0, 12); track v.name) {
+                <tr class="variation">
+                  <td><button type="button" class="family" (click)="show(v.name)">{{ variation(v.name) }}</button></td>
+                  <td class="right num">{{ number(v.total) }}</td>
+                  <td class="right num">{{ percent(v.score) }}</td>
+                  <td class="right num muted c-exp">{{ percent(v.score - v.delta) }}</td>
+                  <td class="bar"><ca-wdl [tally]="v" /></td>
+                  <td></td>
+                </tr>
+              }
+            }
+          } @empty {
+            <tr><td colspan="6" class="muted">Aucune ouverture ne correspond.</td></tr>
+          }
+        </tbody>
+      </table>
+      @if (families().length > shown()) {
+        <button type="button" class="btn more" (click)="shown.set(shown() + 30)">Afficher plus</button>
+      }
+    </section>
+  }
+</div>

@@ -1,71 +1,73 @@
 # Chess Analysis
 
-<p align="center">
-  <img src="src/assets/logo.png" alt="Chess Analysis Logo" width="350">
-</p>
+Importez vos parties Chess.com ou Lichess, voyez ce qui marche dans votre jeu, retrouvez vos erreurs et corrigez-les.
 
-Chess Analysis est une application web développée avec Angular permettant d'analyser vos parties d'échecs provenant de Chess.com et Lichess.org.
+![Tableau de bord](docs/tableau-de-bord.webp)
 
-## 📋 Fonctionnalités
+Tout se passe dans le navigateur : pas de compte, pas de serveur. Les parties sont enregistrées sur l'appareil et Stockfish y tourne aussi.
 
-- **Multi-plateforme** : Analyse des parties depuis Chess.com et Lichess.org
-- **Statistiques ELO** : Suivi de l'évolution de votre ELO dans le temps
-- **Analyse d'ouvertures** : Découvrez vos ouvertures les plus performantes
-- **Fréquence de jeu** : Visualisez votre activité au fil des mois
-- **Analyse des fins de parties** : Statistiques sur vos victoires, défaites et nulles
-- **Recommandations de puzzles** : Suggestions d'exercices basées sur vos faiblesses
+## Ce que fait le site
 
-## 🚀 Installation
+- **Tableau de bord** : classement, résultats, activité, fins de partie, résultats selon le niveau de l'adversaire. Les rubriques « À travailler » et « Points forts » comparent vos résultats au score attendu d'après l'Elo.
+- **Parties** : recherche, filtres, tri, et analyse des parties par lots de dix.
+- **Ouvertures** : explorateur de vos propres parties, coup par coup, et bilan par ouverture et variante.
+- **Analyse** : Stockfish 19, courbe d'avantage, précision, gaffes, variantes, import PGN et FEN, moteur en direct. « Rejouer les erreurs » vous fait chercher le bon coup.
+- **Puzzles** : 2 174 puzzles jouables dans la page, choisis selon votre niveau, un thème ou une ouverture. Vos propres erreurs deviennent aussi des exercices.
 
-### Prérequis
+![Analyse d'une partie](docs/analyse.webp)
 
-- Node.js (v16.x ou supérieur)
-- npm (v8.x ou supérieur)
-- Angular CLI (v16.x ou supérieur)
+Raccourcis de la page d'analyse : `←` `→` pour les coups, `↑` `↓` pour le début et la fin, `F` pour retourner l'échiquier, `M` pour le moteur.
 
-### Étapes d'installation
+## Lancer le projet
 
-1. Cloner ce dépôt
-```bash
-git clone https://github.com/VotreUsername/chess-analysis.git
-cd chess-analysis
-```
+Il faut Node.js 22.22.3 ou plus récent.
 
-2. Installer les dépendances
 ```bash
 npm install
 ```
 
-3. Lancer l'application en mode développement
 ```bash
-ng serve
+npm start
 ```
 
-4. Ouvrir votre navigateur à l'adresse `http://localhost:4200`
+Le site est alors sur `http://localhost:4200`. « Essayer avec un joueur de démonstration » fonctionne sans réseau.
 
-## 🖥️ Utilisation
+| Commande | Rôle |
+| --- | --- |
+| `npm run build` | Version de production dans `dist/chess-analysis/browser` |
+| `npm test` | Tests unitaires |
+| `npm run e2e` | Tests de bout en bout (`npx playwright install chromium` la première fois) |
 
-1. **Page d'accueil** : Saisissez votre nom d'utilisateur Chess.com ou Lichess
-2. **Statistiques** : Consultez vos statistiques d'ELO, d'ouvertures et de jeu
-3. **Filtres** : Affinez les statistiques par période (semaine, mois, année) ou par type de jeu (blitz, rapide, etc.)
+### Mise en ligne
 
-## 📊 Visualisations disponibles
+N'importe quel hébergement de fichiers statiques convient, sans en-tête particulier. Il doit seulement renvoyer `index.html` pour les adresses inconnues, car le routage se fait dans le navigateur.
 
-- **Graphique d'évolution ELO** : Suivez votre progression au fil du temps
-- **Fréquence de jeu** : Nombre de parties jouées par mois
-- **Statistiques d'ouvertures** : Vos performances avec différentes ouvertures
-- **Fins de partie** : Analyse des différentes façons dont vos parties se terminent
+## Organisation du code
 
-## 🧩 Structure du projet
+```
+src/app/
+  core/       logique sans interface, testée à part
+    chess/    PGN, positions, arbre de coups, ouvertures
+    data/     API Chess.com et Lichess, IndexedDB
+    engine/   Stockfish, évaluation et classement des coups
+    puzzles/  choix des puzzles et progression
+    stats/    statistiques et constats
+  ui/         échiquier, graphiques, composants communs
+  features/   une page par dossier
+public/
+  data/       ouvertures, puzzles, parties de démonstration
+  engine/     Stockfish 19 lite (WebAssembly)
+e2e/          tests Playwright et réponses d'API enregistrées
+scripts/      génération des fichiers de public/data
+```
 
-- `src/app` : Composants Angular de l'application
-- `src/api` : Services d'intégration avec les APIs Chess.com et Lichess
-- `src/analyse` : Services d'analyse des parties et des puzzles
-- `src/assets` : Ressources statiques (images, données locales)
+## À savoir
 
-## 🛠️ Technologies utilisées
+- **Classements Chess.com.** L'API donne le classement d'*après* la partie, si bien qu'un adversaire battu paraît toujours plus faible. L'écart d'avant la partie est reconstitué avant de calculer le score attendu.
+- **Précision.** Elle suit la méthode publiée par Lichess. Elle peut différer de celle des sites, qui analysent plus profondément ou avec une autre formule.
+- **Lichess** limite le débit sans compte : le premier import prend les 1 500 parties les plus récentes. Lichess ne dit pas non plus pourquoi une partie est nulle (accord, répétition ou 50 coups) : ces nulles sont comptées comme « Accord mutuel ».
+- Seules les parties d'échecs classiques sont importées, sans les variantes.
 
-- **Frontend** : Angular 16+
-- **Graphiques** : Chart.js
-- **APIs** : Chess.com API, Lichess API
-- **Analyse d'échecs** : chess.js
+## Licences
+
+Le code de ce dépôt est sous licence MIT (voir `LICENSE`). Il utilise des composants sous **GPL-3.0** : [Stockfish.js](https://github.com/nmrugg/stockfish.js), [chessground](https://github.com/lichess-org/chessground) et [chessops](https://github.com/niklasf/chessops). Une version compilée du site les contient et se distribue donc aux conditions de la GPL-3.0. Les puzzles et les noms d'ouvertures viennent de Lichess (CC0).

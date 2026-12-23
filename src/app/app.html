@@ -1,0 +1,97 @@
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+@if (isHome()) {
+  <main id="contenu"><router-outlet /></main>
+} @else {
+  <div class="shell">
+    <header class="rail">
+      <a class="brand" routerLink="/" aria-label="Chess Analysis, accueil">
+        <img src="logo.webp" width="36" height="36" alt="" />
+        <span>Chess Analysis</span>
+      </a>
+
+      <nav aria-label="Navigation principale">
+        @for (item of nav; track item.path) {
+          <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <ca-icon [name]="item.icon" />
+            <span class="long">{{ item.label }}</span>
+            <span class="short">{{ item.short }}</span>
+          </a>
+        }
+      </nav>
+
+      <div class="foot">
+        @if (analysis.batch(); as b) {
+          <div class="task">
+            <span>Analyse des parties<b class="num">{{ b.done }}/{{ b.total }}</b></span>
+            <div class="progress"><i [style.width.%]="(b.done / b.total) * 100"></i></div>
+            <button type="button" (click)="analysis.cancelBatch()">Arrêter</button>
+          </div>
+        }
+        @if (library.profile(); as p) {
+          <div class="profile">
+            @if (p.avatar) {
+              <img [src]="p.avatar" width="32" height="32" alt="" />
+            } @else {
+              <span class="initial" aria-hidden="true">{{ p.username[0] }}</span>
+            }
+            <div class="who">
+              <strong>{{ p.username }}</strong>
+              <a routerLink="/">Changer<span class="long">&nbsp;de joueur</span></a>
+            </div>
+            @if (!library.isDemo()) {
+              <button
+                type="button"
+                class="icon-btn sync"
+                [class.spin]="library.sync()"
+                [disabled]="library.sync()"
+                (click)="library.refresh()"
+                aria-label="Récupérer les nouvelles parties"
+                title="Récupérer les nouvelles parties"
+              >
+                <ca-icon name="refresh" [size]="18" />
+              </button>
+            }
+          </div>
+        } @else {
+          <a class="btn btn-primary connect" routerLink="/">Importer mes parties</a>
+        }
+        <div class="prefs">
+          <button type="button" class="icon-btn" (click)="cycleTheme()" [attr.aria-label]="themeLabel()" [title]="themeLabel()">
+            <ca-icon [name]="themeIcon()" [size]="18" />
+          </button>
+          <button
+            type="button"
+            class="icon-btn notation"
+            (click)="toggleNotation()"
+            [attr.aria-label]="settings.notation() === 'fr' ? 'Cf3, notation française ; passer en anglais' : 'Nf3, notation anglaise ; passer en français'"
+            [title]="settings.notation() === 'fr' ? 'Notation française (Cf3)' : 'Notation anglaise (Nf3)'"
+          >
+            {{ settings.notation() === 'fr' ? 'Cf3' : 'Nf3' }}
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenu">
+      @if (library.sync(); as s) {
+        <div class="sync-bar" role="status">
+          <span>
+            {{ s.progress === null ? 'Recherche de nouvelles parties…' : 'Import en cours, les chiffres se complètent…' }}
+            @if (s.received) {
+              <b class="num">{{ plural(s.received, 'partie reçue', 'parties reçues') }}</b>
+            }
+          </span>
+          <div class="progress" [class.indeterminate]="s.progress === null"><i [style.width.%]="s.progress === null ? null : s.progress * 100"></i></div>
+        </div>
+      } @else if (library.error()) {
+        <div class="sync-bar failed" role="alert">
+          <span>{{ library.error()!.message }}</span>
+          <button type="button" class="btn btn-sm" (click)="library.refresh()">Réessayer</button>
+          <button type="button" class="icon-btn" aria-label="Fermer" (click)="library.error.set(null)"><ca-icon name="x" [size]="18" /></button>
+        </div>
+      }
+      <router-outlet />
+    </main>
+  </div>
+}

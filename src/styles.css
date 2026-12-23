@@ -1,6 +1,7 @@
-body {
-    background-color: #1e1e2f;
-    color: #E0C7B3;
-    margin: 0;
-    font-family: Helvetica, Arial, sans-serif;
-  }
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+@import '@lichess-org/chessground/assets/chessground.base.css';
+@import '@lichess-org/chessground/assets/chessground.cburnett.css';
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/board.css';

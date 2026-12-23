@@ -1,14 +1,24 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>WEB</title>
-  <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
-</head>
-<body>
-  <unique-app-root></unique-app-root>
-</body>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Chess Analysis</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Analysez vos parties Chess.com et Lichess : statistiques, ouvertures, erreurs et puzzles adaptés à votre jeu." />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <script>
+      // Thème appliqué avant le premier affichage, pour éviter un flash.
+      try {
+        var t = JSON.parse(localStorage.getItem('ca:settings') || '{}').theme;
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <ca-root></ca-root>
+    <noscript>Chess Analysis a besoin de JavaScript pour fonctionner.</noscript>
+  </body>
 </html>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' '; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' 'unsafe-eval';">

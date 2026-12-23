@@ -1,0 +1,134 @@
+.layout {
+  --board: min(calc(100dvh - 48px), 720px, 54vw);
+  display: grid;
+  grid-template-columns: var(--board) minmax(300px, 440px);
+  align-items: start;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.task {
+  display: grid;
+  gap: 14px;
+}
+
+.task h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+}
+
+.good h2 {
+  color: var(--win-text);
+}
+
+.bad h2 {
+  color: var(--loss-text);
+}
+
+.actions,
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tags:empty {
+  display: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 12px;
+}
+
+dt {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+dd {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+dd small {
+  margin-left: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.up {
+  color: var(--win-text);
+}
+
+.down {
+  color: var(--loss-text);
+}
+
+.settings {
+  display: grid;
+  gap: 14px;
+  --segmented-bg: var(--bg);
+}
+
+.settings select {
+  width: 100%;
+}
+
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suggest > span:first-child {
+  flex: 1 1 100%;
+}
+
+button.tag {
+  min-height: 30px;
+  border: 0;
+}
+
+button.tag:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+button.tag.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    --board: min(calc(100dvw - 48px - var(--rail)), 600px);
+    grid-template-columns: minmax(0, var(--board));
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    --board: min(100dvw - 24px, 600px);
+    gap: 16px;
+    padding: 12px;
+  }
+}

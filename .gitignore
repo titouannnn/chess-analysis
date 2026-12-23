@@ -1,44 +1,19 @@
-.angular/
-cache/
-node_modules//dist
-/tmp
-/out-tsc
-old_code/
-
-# dependencies
+# Dépendances et sorties de build
 node_modules/
+dist/
+.angular/
+coverage/
+test-results/
+playwright-report/
 
-# IDEs and editors
-/.idea
-.project
-.classpath
-.c9/
-*.launch
-.settings/
+# Éditeurs
+.idea/
 *.sublime-workspace
-
-# IDE - VSCode
-.vscode/
 .vscode/*
 !.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
 !.vscode/extensions.json
 
-# misc
-/.sass-cache
-/connect.lock
-/coverage
-/libpeerconnection.log
-npm-debug.log
-testem.log
-/typings
-
-# e2e
-/e2e/*.js
-/e2e/*.map
-
-# System Files
+# Système
 .DS_Store
 Thumbs.db
-
+*.log
