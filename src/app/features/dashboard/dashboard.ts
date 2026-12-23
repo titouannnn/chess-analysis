@@ -1,17 +1,18 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { familyFr, openingFr, openingTag } from '../../core/chess/openings';
+import { Router, RouterLink } from '@angular/router';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { familyFr, openingTag } from '../../core/chess/openings';
 import { PHASE_LABELS } from '../../core/engine/analysis';
 import { AnalysisService } from '../../core/engine/analysis.service';
 import { LibraryStore } from '../../core/library.store';
-import { OUTCOME_LABELS, Outcome, TERMINATION_LABELS, TIME_CLASSES, TIME_CLASS_LABELS, TimeClass } from '../../core/models';
+import { Game, Outcome, TERMINATION_LABELS, TIME_CLASSES, TIME_CLASS_LABELS, TimeClass } from '../../core/models';
 import { SettingsStore } from '../../core/settings.store';
 import { phaseStats } from '../../core/stats/phases';
 import {
   HeatCell,
   SLOTS,
   WEEKDAYS,
-  byOpponentStrength,
   insights,
   mainTimeClass,
   activity,
@@ -23,18 +24,19 @@ import {
   terminations,
   weekHeatmap,
 } from '../../core/stats/stats';
+import { Breakdown } from '../../ui/breakdown';
+import { ClockChart } from '../../ui/clock-chart';
 import { ColumnChart } from '../../ui/column-chart';
-import { FilterBar } from '../../ui/filter-bar';
-import { formatDate, formatNumber, formatPercent, plural, signed } from '../../ui/format';
-import { Icon } from '../../ui/icon';
+import { FilterPhrase } from '../../ui/filter-phrase';
+import { formatDate, formatPercent, plural, signed } from '../../ui/format';
 import { LineChart } from '../../ui/line-chart';
+import { Mosaic } from '../../ui/mosaic';
 import { NoGames } from '../../ui/no-games';
-import { Segmented } from '../../ui/segmented';
-import { WdlBar } from '../../ui/wdl-bar';
+import { PhraseSelect } from '../../ui/phrase-select';
 
 @Component({
   selector: 'ca-dashboard',
-  imports: [RouterLink, FilterBar, NoGames, LineChart, ColumnChart, WdlBar, Segmented, Icon],
+  imports: [RouterLink, HlmButton, HlmTabsImports, FilterPhrase, PhraseSelect, NoGames, LineChart, ColumnChart, Mosaic, Breakdown, ClockChart],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -46,6 +48,7 @@ export class Dashboard {
   protected readonly library = inject(LibraryStore);
   protected readonly analysis = inject(AnalysisService);
   private readonly settings = inject(SettingsStore);
+  private readonly router = inject(Router);
   protected readonly games = this.library.filtered;
 
   protected readonly tally = computed(() => tally(this.games()));
@@ -55,10 +58,10 @@ export class Dashboard {
   protected readonly streaks = computed(() => streaks(this.games()));
 
   /* Classement : une seule cadence à la fois, elles ne se comparent pas. */
-  private readonly chosen = signal<TimeClass | null>(null);
+  protected readonly chosen = signal<TimeClass | null>(null);
   protected readonly ratingClasses = computed(() => {
     const present = new Set(this.games().filter((g) => g.rated && g.rating).map((g) => g.timeClass));
-    return TIME_CLASSES.filter((t) => present.has(t)).map((value) => ({ value, label: TIME_CLASS_LABELS[value] }));
+    return TIME_CLASSES.filter((t) => present.has(t)).map((value) => ({ value, label: `en ${TIME_CLASS_LABELS[value].toLowerCase()}` }));
   });
   protected readonly ratingClass = computed<TimeClass | null>(() => {
     const options = this.ratingClasses().map((o) => o.value);
@@ -71,13 +74,12 @@ export class Dashboard {
     const tc = this.ratingClass();
     const points = tc ? ratingSeries(this.games(), tc) : [];
     if (!points.length) return null;
-    const peak = points.reduce((a, b) => (b.rating > a.rating ? b : a));
+    const peak = points.reduce((a, b) => (b.value > a.value ? b : a));
     const last = points[points.length - 1];
-    return { points, last: last.rating, change: last.rating - points[0].rating, peak: peak.rating, peakDate: formatDate(peak.date) };
+    return { points, last: last.value, change: last.value - points[0].value, peak: peak.value, peakDate: formatDate(peak.date) };
   });
 
   protected readonly months = computed(() => activity(this.games()));
-  protected readonly opponents = computed(() => byOpponentStrength(this.games()).map((b) => ({ ...b, score: scoreOf(b) })));
 
   protected readonly heat = computed(() => {
     const cells = weekHeatmap(this.games());
@@ -91,26 +93,20 @@ export class Dashboard {
   protected readonly cell = signal<string | null>(null);
 
   protected readonly endings = computed(() =>
-    (['win', 'loss', 'draw'] as Outcome[]).map((outcome) => {
+    (['win', 'loss'] as Outcome[]).map((outcome) => {
       const rows = terminations(this.games(), outcome);
       const total = rows.reduce((s, r) => s + r.count, 0);
       return {
-        outcome,
-        title: `${OUTCOME_LABELS[outcome]}s`,
-        total,
+        title: outcome === 'win' ? 'Comment vous gagnez' : 'Comment vous perdez',
+        color: `var(--${outcome})`,
         rows: rows.map((r) => ({ label: TERMINATION_LABELS[r.reason], count: r.count, share: (r.count / total) * 100 })),
       };
     }),
   );
 
   private readonly allInsights = computed(() => insights(this.games(), familyFr));
-  protected readonly strengths = computed(() => this.allInsights().filter((i) => i.tone === 'good').slice(0, 4));
-  protected readonly weaknesses = computed(() => this.allInsights().filter((i) => i.tone === 'bad').slice(0, 4));
-
-  protected readonly accuracy = computed(() => {
-    const known = this.games().filter((g) => g.accuracy != null);
-    return known.length ? { value: known.reduce((s, g) => s + g.accuracy!, 0) / known.length, count: known.length } : null;
-  });
+  protected readonly strengths = computed(() => this.allInsights().filter((i) => i.tone === 'good').slice(0, 3));
+  protected readonly weaknesses = computed(() => this.allInsights().filter((i) => i.tone === 'bad').slice(0, 3));
 
   /* Qualité de jeu, sur les parties analysées par Stockfish. */
   protected readonly phases = computed(() => {
@@ -118,21 +114,16 @@ export class Dashboard {
     const played = phases.filter((p) => p.moves > 0);
     const rate = (p: (typeof played)[number]) => (p.errors / p.moves) * 100;
     const worst = games >= 3 ? played.filter((p) => p.moves >= 30).sort((a, b) => rate(b) - rate(a))[0]?.phase : undefined;
-    return { games, rows: played.map((p) => ({ ...p, label: PHASE_LABELS[p.phase], rate: rate(p), worst: p.phase === worst })) };
+    return { games, rows: played.map((p) => ({ ...p, label: PHASE_LABELS[p.phase], rate: rate(p), worst: p.phase === worst, width: Math.min(100, rate(p) * 3) })) };
   });
   protected readonly toAnalyse = computed(() => {
     const analyses = this.analysis.analyses();
     return this.games().filter((g) => !analyses.has(g.moves)).slice(0, 10);
   });
 
-  protected readonly recent = computed(() => this.games().slice(0, 6));
-
-  protected readonly number = formatNumber;
   protected readonly percent = formatPercent;
   protected readonly signed = signed;
   protected readonly plural = plural;
-  protected readonly date = formatDate;
-  protected readonly opening = openingFr;
   protected readonly tag = openingTag;
 
   constructor() {
@@ -157,8 +148,8 @@ export class Dashboard {
     void this.analysis.analyseMany(this.toAnalyse(), this.settings.level());
   }
 
-  protected chooseRating(tc: TimeClass): void {
-    this.chosen.set(tc);
+  protected openGame(g: Game): void {
+    void this.router.navigate(['/analyse', g.id]);
   }
 
   private describe(c: HeatCell): string {

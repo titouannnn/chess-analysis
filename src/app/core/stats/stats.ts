@@ -73,7 +73,7 @@ export function overPerformance(games: readonly Game[]): { delta: number; z: num
 
 export interface RatingPoint {
   date: number;
-  rating: number;
+  value: number;
 }
 
 const dayKey = (ms: number): string => {
@@ -90,7 +90,7 @@ export function ratingSeries(games: readonly Game[], timeClass: TimeClass): Rati
     const key = dayKey(g.date);
     if (key === last) continue;
     last = key;
-    out.push({ date: g.date, rating: g.rating });
+    out.push({ date: g.date, value: g.rating });
   }
   return out.reverse();
 }

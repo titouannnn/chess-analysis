@@ -5,6 +5,7 @@ import type { DrawShape } from '@lichess-org/chessground/draw';
 import type { Dests, Key } from '@lichess-org/chessground/types';
 import { PROMOTIONS, boardInfo, isPromotion } from '../core/chess/position';
 import type { Color } from '../core/models';
+import { Pieces, SettingsStore } from '../core/settings.store';
 
 export interface Arrow {
   uci: string;
@@ -12,15 +13,15 @@ export interface Arrow {
 }
 
 const BRUSHES = {
-  best: { key: 'best', color: '#2b8f79', opacity: 0.95, lineWidth: 10 },
-  alt: { key: 'alt', color: '#2b8f79', opacity: 0.4, lineWidth: 8 },
-  played: { key: 'played', color: '#c8452f', opacity: 0.85, lineWidth: 9 },
-  hint: { key: 'hint', color: '#c98a1c', opacity: 0.95, lineWidth: 10 },
+  best: { key: 'best', color: '#10211a', opacity: 1, lineWidth: 11 },
+  alt: { key: 'alt', color: '#10211a', opacity: 0.45, lineWidth: 7 },
+  played: { key: 'played', color: '#ef4a23', opacity: 1, lineWidth: 9 },
+  hint: { key: 'hint', color: '#e8a800', opacity: 0.95, lineWidth: 10 },
 };
 
 @Component({
   selector: 'ca-board',
-  host: { '[class.passive]': 'movable() === null' },
+  host: { '[class.passive]': 'movable() === null', '[class.geo]': "(pieces() ?? settings.pieces()) === 'geo'" },
   // <piece> est la balise de chessground.
   schemas: [NO_ERRORS_SCHEMA],
   template: `
@@ -52,7 +53,6 @@ const BRUSHES = {
       position: absolute;
       inset: 0;
       z-index: 20;
-      border-radius: 4px;
       background: rgb(15 16 26 / 0.45);
     }
     .picker {
@@ -61,8 +61,7 @@ const BRUSHES = {
       display: flex;
       flex-direction: column;
       width: 12.5%;
-      background: var(--surface);
-      box-shadow: var(--shadow);
+      background: var(--popover);
     }
     .picker.from-bottom {
       top: auto;
@@ -79,7 +78,7 @@ const BRUSHES = {
       background: transparent;
     }
     .picker button:hover {
-      background: var(--accent);
+      background: var(--flag);
     }
     .picker piece {
       width: 100%;
@@ -95,8 +94,11 @@ export class Board {
   readonly movable = input<Color | 'both' | null>(null);
   readonly arrows = input<readonly Arrow[]>([]);
   readonly coordinates = input(true);
+  /** Jeu imposé ; sinon, celui des préférences. */
+  readonly pieces = input<Pieces>();
   readonly played = output<string>();
 
+  protected readonly settings = inject(SettingsStore);
   protected readonly promotions = PROMOTIONS;
   protected readonly promotion = signal<{ from: string; to: string; color: Color; left: number; bottom: boolean } | null>(null);
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
@@ -114,7 +116,7 @@ export class Board {
         premovable: { enabled: false },
         draggable: { showGhost: true },
         movable: { free: false, showDests: true, events: { after: (from, to) => this.onMove(from, to) } },
-        drawable: { enabled: true, brushes: { green: b('green', '#2b8f79'), red: b('red', '#c8452f'), blue: b('blue', '#3d6fb8'), yellow: b('yellow', '#c98a1c'), ...BRUSHES } },
+        drawable: { enabled: true, brushes: { green: b('green', '#0f5c3a'), red: b('red', '#ef4a23'), blue: b('blue', '#3d6fb8'), yellow: b('yellow', '#e8a800'), ...BRUSHES } },
       });
       this.api.set(api);
       destroyRef.onDestroy(() => api.destroy());

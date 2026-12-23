@@ -4,9 +4,11 @@ import { Platform } from './core/models';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', title: 'Chess Analysis', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
-  { path: 'tableau-de-bord', title: 'Tableau de bord · Chess Analysis', loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard) },
+  { path: 'tableau-de-bord', title: 'Bilan · Chess Analysis', loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard) },
   { path: 'parties', title: 'Parties · Chess Analysis', loadComponent: () => import('./features/games/games').then((m) => m.Games) },
   { path: 'ouvertures', title: 'Ouvertures · Chess Analysis', loadComponent: () => import('./features/openings/openings').then((m) => m.Openings) },
+  { path: 'ouvertures/:tag', title: 'Ouverture · Chess Analysis', loadComponent: () => import('./features/openings/opening-sheet').then((m) => m.OpeningSheet) },
+  { path: 'labo', title: 'Labo · Chess Analysis', loadComponent: () => import('./features/labo/labo').then((m) => m.Labo) },
   { path: 'analyse', title: 'Analyse · Chess Analysis', loadComponent: () => import('./features/analysis/analysis').then((m) => m.Analysis) },
   { path: 'analyse/:gameId', title: 'Analyse · Chess Analysis', loadComponent: () => import('./features/analysis/analysis').then((m) => m.Analysis) },
   { path: 'puzzles', title: 'Puzzles · Chess Analysis', loadComponent: () => import('./features/puzzles/puzzles').then((m) => m.Puzzles) },

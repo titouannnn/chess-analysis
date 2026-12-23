@@ -1,89 +1,83 @@
-<div class="home">
-  <header>
-    <img src="logo.webp" width="52" height="52" alt="" />
-    <span>Chess Analysis</span>
-  </header>
-
+<div class="dark home bg-background text-foreground">
   <section class="intro">
-    <h1>Voyez ce que vos parties disent de votre jeu</h1>
-    <p class="lead">
-      Importez vos parties Chess.com ou Lichess : vos ouvertures qui marchent, vos erreurs qui reviennent, et les exercices pour les corriger.
-    </p>
+    <header class="flex items-center gap-3">
+      <img src="logo.webp" width="48" height="48" alt="" class="rounded-full" />
+      <span class="display text-lg">Chess Analysis</span>
+    </header>
 
-    <form (ngSubmit)="submit()" novalidate>
-      <ca-segmented label="Site d'échecs" [options]="platforms" [(value)]="platform" />
-      <div class="row">
-        <label class="sr-only" for="pseudo">Pseudo</label>
-        <input
-          id="pseudo"
-          name="pseudo"
-          class="input"
-          type="text"
-          placeholder="Votre pseudo"
-          autocomplete="username"
-          autocapitalize="none"
-          spellcheck="false"
-          [ngModel]="username()"
-          (ngModelChange)="onInput($event)"
-          [disabled]="loading()"
-          [attr.aria-invalid]="error() ? true : null"
-          aria-describedby="erreur"
-        />
-        @if (loading()) {
-          <button type="button" class="btn" (click)="cancel()">Annuler</button>
-        } @else {
-          <button type="submit" class="btn btn-primary">Analyser mes parties</button>
-        }
-      </div>
-      <p id="erreur" class="error" role="alert">{{ error() }}</p>
-      @if (loading()) {
-        <div class="loading" role="status">
-          <div class="progress" [class.indeterminate]="!library.sync()?.progress"><i [style.width.%]="library.sync()?.progress ? library.sync()!.progress! * 100 : null"></i></div>
-          <span class="small muted">{{ library.sync()?.received ? plural(library.sync()!.received, 'partie reçue', 'parties reçues') : 'Recherche du joueur…' }}</span>
+    <div class="my-auto py-10">
+      <h1 class="title">Montrez vos gaffes<span class="text-flag" aria-hidden="true">??</span></h1>
+      <p class="mt-6 max-w-[46ch] text-[17px] text-muted-foreground">
+        On importe vos parties Chess.com ou Lichess. Vous voyez où partent vos points, ouverture par ouverture, puis vous rejouez vos erreurs.
+      </p>
+
+      <form class="mt-9 max-w-xl" (ngSubmit)="submit()" novalidate>
+        <div hlmToggleGroup type="single" [nullable]="false" [value]="platform()" (valueChange)="platform.set($any($event))" aria-label="Site d'échecs" class="mb-3">
+          @for (p of platforms; track p.value) {
+            <button hlmToggleGroupItem type="button" [value]="p.value">{{ p.label }}</button>
+          }
         </div>
-      }
-    </form>
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <label class="sr-only" for="pseudo">Pseudo</label>
+          <input
+            hlmInput
+            id="pseudo"
+            name="pseudo"
+            type="text"
+            class="h-13 text-lg sm:flex-1 md:text-lg"
+            placeholder="Votre pseudo"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            [ngModel]="username()"
+            (ngModelChange)="onInput($event)"
+            [disabled]="loading()"
+            aria-describedby="erreur"
+          />
+          @if (loading()) {
+            <button hlmBtn variant="outline" size="lg" type="button" (click)="cancel()">Annuler</button>
+          } @else {
+            <button hlmBtn size="lg" type="submit">Importer mes parties</button>
+          }
+        </div>
+        <p id="erreur" class="mt-3 font-semibold text-flag-text empty:hidden" role="alert">{{ error() }}</p>
+        @if (loading()) {
+          <div class="mt-4" role="status">
+            <div class="h-1.5 bg-secondary"><i class="block h-full bg-flag transition-[width]" [class.animate-pulse]="!library.sync()?.progress" [style.width.%]="(library.sync()?.progress ?? 0) * 100 || 100"></i></div>
+            <span class="mt-2 block text-sm text-muted-foreground">{{ library.sync()?.received ? plural(library.sync()!.received, 'partie reçue', 'parties reçues') : 'Recherche du joueur…' }}</span>
+          </div>
+        }
+      </form>
 
-    @if (library.profiles().length) {
-      <div class="recent">
-        <h2>Reprendre</h2>
-        <ul>
+      @if (library.profiles().length) {
+        <ul class="mt-8 flex max-w-xl flex-wrap gap-2" aria-label="Joueurs déjà importés">
           @for (p of library.profiles(); track p.key) {
-            <li>
-              <button type="button" class="player" (click)="openProfile(p)" [disabled]="loading()">
-                @if (p.avatar) {
-                  <img [src]="p.avatar" width="36" height="36" alt="" />
-                } @else {
-                  <span class="initial" aria-hidden="true">{{ p.username[0] }}</span>
-                }
-                <span>
-                  <strong>{{ p.username }}</strong>
-                  <span class="small muted">{{ p.platform === 'lichess' ? 'Lichess' : 'Chess.com' }}, {{ plural(p.gameCount, 'partie') }}</span>
-                </span>
+            <li class="flex bg-secondary">
+              <button type="button" class="px-4 py-2.5 text-left hover:bg-accent" (click)="openProfile(p)" [disabled]="loading()">
+                <strong class="block leading-tight">{{ p.username }}</strong>
+                <span class="text-[13px] text-muted-foreground">{{ p.platform === 'lichess' ? 'Lichess' : 'Chess.com' }}, {{ plural(p.gameCount, 'partie') }}</span>
               </button>
-              <button type="button" class="icon-btn" [attr.aria-label]="'Retirer ' + p.username + ' de cet appareil'" title="Retirer de cet appareil" (click)="library.remove(p)">
-                <ca-icon name="x" [size]="16" />
-              </button>
+              <button type="button" class="grid w-10 place-items-center text-muted-foreground hover:bg-accent hover:text-foreground" [attr.aria-label]="'Retirer ' + p.username + ' de cet appareil'" title="Retirer de cet appareil" (click)="library.remove(p)"><ng-icon name="lucideX" /></button>
             </li>
           }
         </ul>
-      </div>
-    }
+      }
 
-    <p class="other">
-      <button type="button" class="link" (click)="openDemo()" [disabled]="loading()">Essayer avec un joueur de démonstration</button>
-      <a routerLink="/analyse">Analyser un PGN</a>
-      <a routerLink="/puzzles">Résoudre des puzzles</a>
-    </p>
-    <p class="small privacy">Aucun compte à créer. Vos parties sont enregistrées dans ce navigateur et l'analyse tourne sur votre appareil.</p>
+      <p class="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+        <button type="button" class="link" (click)="openDemo()" [disabled]="loading()">Essayer avec un joueur de démonstration</button>
+        <a class="link" routerLink="/analyse">Analyser un PGN</a>
+        <a class="link" routerLink="/puzzles">Résoudre des puzzles</a>
+      </p>
+    </div>
+
+    <p class="max-w-[60ch] text-sm text-muted-foreground">Sans compte. Vos parties restent dans ce navigateur, et l'analyse tourne sur votre appareil.</p>
   </section>
 
-  <figure>
-    <div class="board">
-      <ca-eval-bar [score]="evals[ply()]" />
-      <ca-board [fen]="fen()" [lastMove]="last()" />
-    </div>
-    <ca-eval-graph [evals]="evals" [sans]="sans()" [ply]="ply()" [height]="72" (select)="goTo($event)" />
-    <figcaption class="small muted">Morphy contre le duc de Brunswick et le comte Isouard, Opéra de Paris, 1858</figcaption>
+  <figure class="stage">
+    <ca-board pieces="geo" [fen]="fen()" [lastMove]="last()" [coordinates]="false" />
+    <figcaption>
+      <button type="button" class="font-semibold underline underline-offset-4" (click)="toggle()">{{ playing() ? 'Pause' : 'Lecture' }}</button>
+      <span>Morphy à l'Opéra de Paris, 1858. Pièces d'après le jeu Bauhaus de Josef Hartwig : leur forme dit comment elles se déplacent.</span>
+    </figcaption>
   </figure>
 </div>

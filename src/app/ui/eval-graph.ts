@@ -28,7 +28,7 @@ import { hostWidth } from './measure';
           <line class="current" [attr.x1]="g.x(ply()!)" [attr.x2]="g.x(ply()!)" y1="0" [attr.y2]="height()" />
         }
         @for (m of g.marks; track m.ply) {
-          <circle [attr.class]="m.class" r="4" [attr.cx]="m.x" [attr.cy]="m.y" />
+          <rect [attr.class]="'mark ' + m.class" width="8" height="8" [attr.x]="m.x - 4" [attr.y]="m.y - 4" />
         }
         @if (hover(); as h) {
           <line class="cross" [attr.x1]="g.x(h)" [attr.x2]="g.x(h)" y1="0" [attr.y2]="height()" />
@@ -46,8 +46,8 @@ import { hostWidth } from './measure';
     }
     svg {
       display: block;
+      box-shadow: 0 0 0 2px var(--eval-black);
       cursor: pointer;
-      border-radius: var(--radius-s);
       touch-action: pan-y;
     }
     .black {
@@ -55,21 +55,19 @@ import { hostWidth } from './measure';
     }
     .white {
       fill: var(--eval-white);
-      opacity: 0.88;
     }
     .mid {
-      stroke: var(--text-3);
-      opacity: 0.55;
+      stroke: var(--draw);
     }
     .current {
-      stroke: var(--series);
+      stroke: var(--flag);
       stroke-width: 2;
     }
     .cross {
-      stroke: var(--text-3);
+      stroke: var(--draw);
     }
-    circle {
-      stroke: var(--surface);
+    .mark {
+      stroke: var(--eval-black);
       stroke-width: 1.5;
     }
     .inaccuracy {
@@ -87,9 +85,8 @@ import { hostWidth } from './measure';
       z-index: 5;
       padding: 4px 10px;
       transform: translateX(-50%);
-      border-radius: 6px;
-      background: var(--surface-3);
-      box-shadow: var(--shadow);
+      background: var(--foreground);
+      color: var(--background);
       font-size: 13px;
       white-space: nowrap;
       pointer-events: none;

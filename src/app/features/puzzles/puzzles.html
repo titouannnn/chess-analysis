@@ -1,124 +1,84 @@
-<div class="layout">
-  <section class="board-side" aria-label="Échiquier">
+<div class="stage-layout">
+  <section aria-label="Échiquier">
     <ca-board [fen]="fen()" [lastMove]="last()" [orientation]="color()" [movable]="movable()" [arrows]="arrows()" (played)="onPlay($event)" />
   </section>
 
-  <section class="panel">
-    <div class="head">
-      <h1>Puzzles</h1>
-      <ca-segmented label="Source des exercices" [options]="modes()" [(value)]="mode" />
-    </div>
+  <section class="flex min-w-0 flex-col gap-8">
+    <h1 class="sr-only">Puzzles</h1>
 
     @if (puzzle()) {
-      <div class="card task" [class.good]="status() === 'solved'" [class.bad]="status() === 'wrong'" aria-live="polite">
+      <div class="task" [class.good]="status() === 'solved'" [class.bad]="status() === 'wrong'" aria-live="polite">
         @switch (status()) {
           @case ('solved') {
-            <h2><ca-icon name="check" />Résolu{{ solvedMove() ? ' : ' + settings.san(solvedMove()) : '' }}</h2>
+            <h2>Résolu{{ solvedMove() ? '\u00a0: ' + settings.san(solvedMove()) : '' }}<span aria-hidden="true">&nbsp;!</span></h2>
           }
           @case ('wrong') {
-            <h2><ca-icon name="x" />{{ settings.san(solvedMove()) }} n'est pas le bon coup</h2>
+            <h2>{{ settings.san(solvedMove()) }} n'est pas le bon coup<span aria-hidden="true">&nbsp;?</span></h2>
           }
           @case ('shown') {
-            <h2>La solution commence par {{ settings.san(solvedMove()) }}</h2>
+            <h2>Il fallait {{ settings.san(solvedMove()) }}</h2>
           }
           @case ('checking') {
-            <h2>Stockfish vérifie votre coup…</h2>
+            <h2>Stockfish vérifie…</h2>
           }
           @default {
-            <h2><span class="piece-dot" [class]="color()"></span>Aux {{ color() === 'white' ? 'Blancs' : 'Noirs' }} de jouer</h2>
+            <h2>Aux {{ color() === 'white' ? 'Blancs' : 'Noirs' }} de jouer</h2>
           }
         }
         @if (source(); as s) {
-          <p class="muted">
-            Partie contre <a [routerLink]="['/analyse', s.game.id]">{{ s.game.opponent }}</a>, {{ date(s.game.date) }}. Trouvez mieux que ce que vous avez joué.
-          </p>
+          <p class="mt-3 text-[15px]">Partie contre <a class="link" [routerLink]="['/analyse', s.game.id]">{{ s.game.opponent }}</a>, {{ date(s.game.date) }}. Trouvez mieux que ce que vous avez joué.</p>
         } @else if (status() === 'solved' || status() === 'shown') {
-          <p class="muted">Niveau {{ puzzle()!.rating }}{{ openingName() ? ', ' + openingName() : '' }}</p>
-          <div class="tags">
+          <p class="mt-3 text-[15px]">Niveau {{ puzzle()!.rating }}{{ openingName() ? ', ' + openingName() : '' }}</p>
+          <p class="mt-3 flex flex-wrap gap-1.5">
             @for (t of themeTags(); track t) {
-              <span class="tag">{{ t }}</span>
+              <span hlmBadge variant="outline">{{ t }}</span>
             }
-          </div>
+          </p>
         }
-        <div class="actions">
+        <div class="mt-6 flex flex-wrap gap-2">
           @if (status() === 'solved' || status() === 'shown') {
-            <button type="button" class="btn btn-primary" (click)="next()">Suivant</button>
+            <button hlmBtn size="lg" type="button" (click)="next()">Suivant</button>
             @if (!source()) {
-              <a class="btn" [href]="'https://lichess.org/training/' + puzzle()!.id" target="_blank" rel="noopener">Voir sur Lichess<ca-icon name="external" [size]="16" /></a>
+              <a hlmBtn variant="outline" size="lg" [href]="'https://lichess.org/training/' + puzzle()!.id" target="_blank" rel="noopener">Voir sur Lichess</a>
             }
           } @else {
-            <button type="button" class="btn" (click)="askHint()" [disabled]="hint() || status() !== 'play'"><ca-icon name="bulb" [size]="18" />Indice</button>
-            <button type="button" class="btn" (click)="solution()" [disabled]="status() === 'checking' || status() === 'intro'">Solution</button>
-            <button type="button" class="btn btn-ghost" (click)="next()">Passer</button>
+            <button hlmBtn variant="outline" type="button" (click)="askHint()" [disabled]="hint() || status() !== 'play'">Indice</button>
+            <button hlmBtn variant="outline" type="button" (click)="solution()" [disabled]="status() === 'checking' || status() === 'intro'">Solution</button>
+            <button hlmBtn variant="ghost" type="button" (click)="next()">Passer</button>
           }
         </div>
       </div>
     } @else if (mode() === 'mistakes') {
-      <div class="card empty">
-        <strong>Aucune erreur à corriger pour l'instant</strong>
-        <p>Analysez quelques parties : chaque erreur et chaque gaffe devient un exercice ici.</p>
-        <a class="btn btn-primary" routerLink="/parties">Choisir des parties à analyser</a>
+      <div class="task">
+        <h2>Aucune erreur à corriger</h2>
+        <p class="mt-3 text-[15px]">Faites analyser quelques parties : chaque erreur devient un exercice ici.</p>
+        <a hlmBtn class="mt-6" routerLink="/parties">Choisir des parties à analyser</a>
       </div>
     } @else if (service.failed()) {
-      <div class="card empty">
-        <strong>Les puzzles n'ont pas pu être chargés</strong>
-        <button type="button" class="btn" (click)="service.load()">Réessayer</button>
-      </div>
+      <div class="task"><h2>Les puzzles n'ont pas pu être chargés</h2><button hlmBtn type="button" class="mt-6" (click)="service.load()">Réessayer</button></div>
     } @else if (service.puzzles().length) {
-      <div class="card empty">
-        <strong>Aucun puzzle avec ces réglages</strong>
-        <button type="button" class="btn" (click)="theme.set(''); opening.set('')">Effacer les réglages</button>
-      </div>
+      <div class="task"><h2>Aucun puzzle avec ces réglages</h2><button hlmBtn type="button" class="mt-6" (click)="theme.set(''); opening.set('')">Tout reprendre</button></div>
     }
 
     @if (mode() === 'puzzles') {
-      <dl class="card stats">
-        <div>
-          <dt>Classement puzzles</dt>
-          <dd>
-            {{ service.progress().rating }}
-            @if (change() !== null) {
-              <small [class.up]="change()! > 0" [class.down]="change()! < 0">{{ signed(change()!) }}</small>
-            }
-          </dd>
-        </div>
-        <div><dt>Résolus</dt><dd>{{ service.progress().solved }}<small class="muted">sur {{ service.progress().played }}</small></dd></div>
-        <div><dt>Série</dt><dd>{{ service.progress().streak }}<small class="muted">record {{ service.progress().bestStreak }}</small></dd></div>
-      </dl>
-
-      <div class="card settings">
-        <ca-segmented label="Difficulté" [options]="difficulties" [(value)]="difficulty" />
-        <label class="field">
-          <span>Thème</span>
-          <select class="input" [ngModel]="theme()" (ngModelChange)="theme.set($event)">
-            <option value="">Tous les thèmes</option>
-            @for (t of themes(); track t.key) {
-              <option [value]="t.key">{{ t.label }} ({{ t.count }})</option>
-            }
-          </select>
-        </label>
-        <label class="field">
-          <span>Ouverture</span>
-          <select class="input" [ngModel]="opening()" (ngModelChange)="opening.set($event)">
-            <option value="">Toutes les ouvertures</option>
-            @if (service.suggested().length) {
-              <option value="suggested">Celles de vos parties</option>
-            }
-            @for (o of openings(); track o.tag) {
-              <option [value]="o.tag">{{ o.label }} ({{ o.count }})</option>
-            }
-          </select>
-        </label>
-        @if (service.suggested().length) {
-          <div class="suggest">
-            <span class="muted small">D'après vos parties</span>
-            @for (s of service.suggested(); track s.tag) {
-              <button type="button" class="tag" [class.on]="opening() === s.tag" [attr.aria-pressed]="opening() === s.tag" (click)="opening.set(opening() === s.tag ? '' : s.tag)">{{ name(s.name) }}</button>
-            }
-          </div>
+      <div data-testid="puzzle-stats">
+        <p class="text-[15px] text-muted-foreground">Votre classement en puzzles</p>
+        <p class="rating">{{ service.progress().rating }}@if (change() !== null) {<small [class.down]="change()! < 0">{{ signed(change()!) }}</small>}</p>
+        @if (service.progress().played) {
+          <p class="mt-2 text-[15px]">{{ service.progress().solved }} résolus sur {{ service.progress().played }}. Série de {{ service.progress().streak }}, record {{ service.progress().bestStreak }}.</p>
+        } @else {
+          <p class="mt-2 text-[15px]">Il part de votre classement et s'ajuste à chaque puzzle.</p>
         }
-        <p class="muted small">{{ plural(available(), 'puzzle correspond', 'puzzles correspondent') }} à ces réglages.</p>
       </div>
     }
+
+    <p class="text-[17px] leading-9 text-muted-foreground">
+      Je veux <ca-phrase-select class="text-foreground" label="Source des exercices" [choices]="modes()" [(value)]="mode" />@if (mode() === 'puzzles') {
+        <ca-phrase-select class="ml-1.5 text-foreground" label="Difficulté" [choices]="difficulties" [(value)]="difficulty" />, sur
+        <ca-phrase-select class="text-foreground" label="Thème" [choices]="themeChoices()" [(value)]="theme" /> et
+        <ca-phrase-select class="text-foreground" label="Ouverture" [choices]="openingChoices()" [(value)]="opening" />.
+        <span class="block text-sm">{{ plural(available(), 'puzzle correspond', 'puzzles correspondent') }}.</span>
+      }
+    </p>
   </section>
 </div>

@@ -1,9 +1,12 @@
 import { Component, computed, input, signal } from '@angular/core';
-import type { RatingPoint } from '../core/stats/stats';
-import { formatDateLong, formatNumber } from './format';
+import { formatDateLong } from './format';
 import { hostWidth, niceTicks } from './measure';
 
-const HEIGHT = 260;
+export interface ChartPoint {
+  date: number;
+  value: number;
+}
+
 const PAD = { top: 16, right: 52, bottom: 26, left: 44 };
 const MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
 const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
@@ -15,7 +18,7 @@ const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
     @if (geometry(); as g) {
       <svg
         [attr.width]="width()"
-        [attr.height]="height"
+        [attr.height]="height()"
         tabindex="0"
         role="img"
         [attr.aria-label]="summary()"
@@ -27,25 +30,28 @@ const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
       >
         @for (t of g.yTicks; track t.value) {
           <line class="grid" [attr.x1]="pad.left" [attr.x2]="width() - pad.right" [attr.y1]="t.y" [attr.y2]="t.y" />
-          <text class="tick" [attr.x]="pad.left - 8" [attr.y]="t.y" text-anchor="end" dominant-baseline="middle">{{ t.value }}</text>
+          <text class="tick" [attr.x]="pad.left - 8" [attr.y]="t.y" text-anchor="end" dominant-baseline="middle">{{ text(t.value) }}</text>
         }
         @for (t of g.xTicks; track t.x) {
-          <text class="tick" [attr.x]="t.x" [attr.y]="height - 6" text-anchor="middle">{{ t.label }}</text>
+          <text class="tick" [attr.x]="t.x" [attr.y]="height() - 6" text-anchor="middle">{{ t.label }}</text>
+        }
+        @if (signed()) {
+          <line class="zero" [attr.x1]="pad.left" [attr.x2]="width() - pad.right" [attr.y1]="g.base" [attr.y2]="g.base" />
         }
         <path class="area" [attr.d]="g.area" />
         <path class="line" [attr.d]="g.line" />
         <circle class="dot" r="4.5" [attr.cx]="g.last.x" [attr.cy]="g.last.y" />
         @if (!hover()) {
-          <text class="end" [attr.x]="g.last.x + 10" [attr.y]="g.last.y" dominant-baseline="middle">{{ g.last.rating }}</text>
+          <text class="end" [attr.x]="g.last.x + 10" [attr.y]="g.last.y" dominant-baseline="middle">{{ text(g.last.value) }}</text>
         }
         @if (hover(); as h) {
-          <line class="cross" [attr.x1]="h.x" [attr.x2]="h.x" [attr.y1]="pad.top" [attr.y2]="height - pad.bottom" />
+          <line class="cross" [attr.x1]="h.x" [attr.x2]="h.x" [attr.y1]="pad.top" [attr.y2]="height() - pad.bottom" />
           <circle class="dot" r="4.5" [attr.cx]="h.x" [attr.cy]="h.y" />
         }
       </svg>
       @if (hover(); as h) {
         <div class="tip" [style.left.px]="h.tip" aria-live="polite">
-          <strong>{{ number(h.rating) }}</strong>
+          <strong>{{ text(h.value) }}</strong>
           <span>{{ date(h.date) }}</span>
         </div>
       }
@@ -55,44 +61,45 @@ const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
     :host {
       position: relative;
       display: block;
-      height: 260px;
     }
     svg {
       display: block;
       touch-action: pan-y;
-      border-radius: 6px;
     }
     .grid {
-      stroke: var(--line);
+      stroke: var(--border);
     }
     .tick {
-      fill: var(--text-3);
+      fill: var(--muted-foreground);
       font-size: 12px;
       font-variant-numeric: tabular-nums;
     }
     .line {
       fill: none;
-      stroke: var(--series);
-      stroke-width: 2;
-      stroke-linejoin: round;
-      stroke-linecap: round;
+      stroke: var(--foreground);
+      stroke-width: 2.5;
+      stroke-linejoin: miter;
     }
     .area {
-      fill: var(--series);
-      opacity: 0.1;
+      fill: var(--muted);
     }
     .dot {
-      fill: var(--series);
-      stroke: var(--surface);
+      fill: var(--flag);
+      stroke: var(--background);
       stroke-width: 2;
     }
     .end {
-      fill: var(--text);
+      fill: var(--foreground);
       font-size: 14px;
       font-weight: 700;
     }
     .cross {
-      stroke: var(--line-strong);
+      stroke: var(--flag);
+    }
+    .zero {
+      stroke: var(--muted-foreground);
+      stroke-dasharray: 6 4;
+      stroke-width: 1.5;
     }
     .tip {
       position: absolute;
@@ -100,27 +107,30 @@ const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
       display: grid;
       padding: 6px 10px;
       transform: translateX(-50%);
-      border-radius: var(--radius-s);
-      background: var(--surface-3);
-      box-shadow: var(--shadow);
+      background: var(--foreground);
+      color: var(--background);
       line-height: 1.3;
       text-align: center;
       white-space: nowrap;
       pointer-events: none;
     }
     .tip span {
-      color: var(--text-2);
+      opacity: 0.75;
       font-size: 12px;
     }
   `,
 })
 export class LineChart {
-  readonly points = input.required<readonly RatingPoint[]>();
+  readonly points = input.required<readonly ChartPoint[]>();
+  /** Ce que mesure la courbe, pour les lecteurs d'écran. */
+  readonly name = input('Classement');
+  readonly height = input(260);
+  /** Montre la ligne de zéro et affiche les valeurs signées. */
+  readonly signed = input(false);
 
-  protected readonly height = HEIGHT;
+
   protected readonly pad = PAD;
   protected readonly date = formatDateLong;
-  protected readonly number = formatNumber;
   protected readonly width = hostWidth();
   protected readonly active = signal<number | null>(null);
 
@@ -130,17 +140,18 @@ export class LineChart {
     if (pts.length === 0 || w < 120) return null;
     const t0 = pts[0].date;
     const t1 = pts[pts.length - 1].date;
-    const values = pts.map((p) => p.rating);
-    const ticks = niceTicks(Math.min(...values) - 10, Math.max(...values) + 10, 4);
+    const values = pts.map((p) => p.value);
+    const ticks = niceTicks(Math.min(...values, ...(this.signed() ? [0] : [])) - this.margin(), Math.max(...values, ...(this.signed() ? [0] : [])) + this.margin(), 4);
     const [lo, hi] = [ticks[0], ticks[ticks.length - 1]];
     const x = (t: number) => (t1 === t0 ? w - PAD.right : PAD.left + ((t - t0) / (t1 - t0)) * (w - PAD.left - PAD.right));
-    const y = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo)) * (HEIGHT - PAD.top - PAD.bottom);
-    const coords = pts.map((p) => ({ ...p, x: x(p.date), y: y(p.rating) }));
+    const y = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo)) * (this.height() - PAD.top - PAD.bottom);
+    const coords = pts.map((p) => ({ ...p, x: x(p.date), y: y(p.value) }));
     const line = coords.map((c, i) => `${i ? 'L' : 'M'}${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join('');
-    const base = HEIGHT - PAD.bottom;
+    const base = this.signed() ? y(0) : this.height() - PAD.bottom;
     return {
       coords,
       line,
+      base,
       area: `${line}L${coords[coords.length - 1].x.toFixed(1)} ${base}L${coords[0].x.toFixed(1)} ${base}Z`,
       last: coords[coords.length - 1],
       yTicks: ticks.map((value) => ({ value, y: y(value) })),
@@ -158,9 +169,17 @@ export class LineChart {
   protected readonly summary = computed(() => {
     const p = this.points();
     if (!p.length) return '';
-    const v = p.map((x) => x.rating);
-    return `Classement de ${p[0].rating} (${formatDateLong(p[0].date)}) à ${v[v.length - 1]} (${formatDateLong(p[p.length - 1].date)}). Minimum ${Math.min(...v)}, maximum ${Math.max(...v)}.`;
+    const v = p.map((x) => x.value);
+    return `${this.name()} : de ${this.text(p[0].value)} (${formatDateLong(p[0].date)}) à ${this.text(v[v.length - 1])} (${formatDateLong(p[p.length - 1].date)}). Minimum ${this.text(Math.min(...v))}, maximum ${this.text(Math.max(...v))}.`;
   });
+
+  private readonly margin = computed(() => (this.signed() ? 0.5 : 10));
+
+  protected text(v: number): string {
+    if (!this.signed()) return String(Math.round(v));
+    const abs = Math.abs(v).toFixed(Math.abs(v) < 10 && v % 1 ? 1 : 0).replace('.', ',');
+    return `${v > 0 ? '+' : v < 0 ? '−' : ''}${abs}`;
+  }
 
   protected onPointer(e: PointerEvent): void {
     const g = this.geometry();

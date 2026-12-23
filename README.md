@@ -2,21 +2,26 @@
 
 Importez vos parties Chess.com ou Lichess, voyez ce qui marche dans votre jeu, retrouvez vos erreurs et corrigez-les.
 
-![Tableau de bord](docs/tableau-de-bord.webp)
+![Bilan](docs/bilan.webp)
 
 Tout se passe dans le navigateur : pas de compte, pas de serveur. Les parties sont enregistrées sur l'appareil et Stockfish y tourne aussi.
 
 ## Ce que fait le site
 
-- **Tableau de bord** : classement, résultats, activité, fins de partie, résultats selon le niveau de l'adversaire. Les rubriques « À travailler » et « Points forts » comparent vos résultats au score attendu d'après l'Elo.
-- **Parties** : recherche, filtres, tri, et analyse des parties par lots de dix.
-- **Ouvertures** : explorateur de vos propres parties, coup par coup, et bilan par ouverture et variante.
-- **Analyse** : Stockfish 19, courbe d'avantage, précision, gaffes, variantes, import PGN et FEN, moteur en direct. « Rejouer les erreurs » vous fait chercher le bon coup.
-- **Puzzles** : 2 174 puzzles jouables dans la page, choisis selon votre niveau, un thème ou une ouverture. Vos propres erreurs deviennent aussi des exercices.
+- **Bilan** : votre classement, une mosaïque où chaque case est une partie, ce qui est à travailler et ce qui marche. Les onglets donnent le détail : adversaires, horaires, séances, pendule, déroulement, phases de jeu, activité.
+- **Ouvertures** : votre répertoire en un seul dessin. La hauteur d'une case dit la fréquence du coup, sa couleur dit s'il vous réussit.
+- **Fiche d'ouverture** : performance Elo, variantes, sortie du livre, erreurs qui reviennent avec le bon coup, progression, adversaires, pendule, roque, durée, parties.
+- **Labo** : une phrase à compléter pour croiser 14 mesures et 18 critères. L'adresse garde la question, vous pouvez la partager.
+- **Analyse** : Stockfish 19, courbe d'avantage, précision, variantes, import PGN et FEN, moteur en direct, rejeu des erreurs.
+- **Puzzles** : 2 174 puzzles à votre niveau, par thème ou par ouverture, et vos propres erreurs en exercices.
+
+Les résultats portent la notation des échecs : `!!` et `!` au-dessus de ce que prédit l'écart de classement, `?` et `??` en dessous, `=` conforme, `∞` trop peu de parties pour juger.
+
+![Répertoire d'ouvertures](docs/ouvertures.webp)
 
 ![Analyse d'une partie](docs/analyse.webp)
 
-Raccourcis de la page d'analyse : `←` `→` pour les coups, `↑` `↓` pour le début et la fin, `F` pour retourner l'échiquier, `M` pour le moteur.
+`Ctrl K` ouvre la recherche partout. Raccourcis de la page d'analyse : `←` `→` pour les coups, `↑` `↓` pour le début et la fin, `F` pour retourner l'échiquier, `M` pour le moteur.
 
 ## Lancer le projet
 
@@ -52,8 +57,10 @@ src/app/
     engine/   Stockfish, évaluation et classement des coups
     puzzles/  choix des puzzles et progression
     stats/    statistiques et constats
-  ui/         échiquier, graphiques, composants communs
+  ui/         échiquier, graphiques, composants propres au site
   features/   une page par dossier
+src/ui/       composants shadcn (portage Angular spartan/ui, style Lyra), copiés et modifiables
+src/styles/   thème, échiquier, pièces géométriques
 public/
   data/       ouvertures, puzzles, parties de démonstration
   engine/     Stockfish 19 lite (WebAssembly)
@@ -64,9 +71,16 @@ scripts/      génération des fichiers de public/data
 ## À savoir
 
 - **Classements Chess.com.** L'API donne le classement d'*après* la partie, si bien qu'un adversaire battu paraît toujours plus faible. L'écart d'avant la partie est reconstitué avant de calculer le score attendu.
+- **Livre d'ouvertures.** Il ne contient que les positions qui portent un nom : un coup « après la sortie du livre » peut très bien être de la théorie.
 - **Précision.** Elle suit la méthode publiée par Lichess. Elle peut différer de celle des sites, qui analysent plus profondément ou avec une autre formule.
 - **Lichess** limite le débit sans compte : le premier import prend les 1 500 parties les plus récentes. Lichess ne dit pas non plus pourquoi une partie est nulle (accord, répétition ou 50 coups) : ces nulles sont comptées comme « Accord mutuel ».
 - Seules les parties d'échecs classiques sont importées, sans les variantes.
+
+## Interface
+
+Les composants viennent de [spartan/ui](https://www.spartan.ng), le portage de shadcn/ui pour Angular. Comme avec shadcn, leur code est dans le dépôt (`src/ui`). Les couleurs sont les variables habituelles de shadcn, dans `src/styles/theme.css`.
+
+Pour en ajouter un, `components.json` est déjà réglé. L'outil installe Nx : lancez-le dans une copie du projet, puis reprenez le dossier généré.
 
 ## Licences
 

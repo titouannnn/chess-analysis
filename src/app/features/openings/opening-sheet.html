@@ -1,0 +1,250 @@
+<div class="page">
+  <a class="link text-[15px]" routerLink="/ouvertures">Toutes les ouvertures</a>
+  <h1 class="mt-5" data-testid="opening-name">{{ name() }}</h1>
+  @if (library.games().length) {
+    <ca-filter-phrase class="mt-4" />
+  }
+
+  @if (!games().length) {
+    @if (library.filtered().length) {
+      <div class="mt-10 grid max-w-xl justify-items-start gap-4 bg-secondary p-8">
+        <h2>Aucune partie dans cette ouverture</h2>
+        <p class="text-muted-foreground">Pas avec ces filtres, en tout cas.</p>
+        <button hlmBtn type="button" (click)="library.resetFilters()">Tout reprendre</button>
+      </div>
+    } @else {
+      <ca-no-games />
+    }
+  } @else {
+    @let r = report();
+    <section class="mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]" aria-label="En bref">
+      <div>
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+          <ca-verdict [value]="r.verdict" [size]="132" />
+          <p class="max-w-[24ch] text-[clamp(20px,2.3vw,30px)] leading-[1.15] font-semibold">
+            {{ percent(r.score) }} des points sur {{ plural(r.n, 'partie') }}, pour {{ percent(r.score - r.delta) }} attendus.
+          </p>
+        </div>
+        <p class="mt-5 text-[17px] text-muted-foreground">{{ labels[r.verdict] }}, <ca-phrase-select class="text-foreground" label="Variante" [choices]="choices()" [(value)]="variation" />.</p>
+        <ca-mosaic class="mt-8" [games]="games()" [maxHeight]="96" (select)="openGame($event)" />
+      </div>
+      <div class="max-w-[340px]">
+        <ca-board [fen]="usual().fen" [lastMove]="usual().last" [orientation]="side()" />
+        <p class="num mt-3 text-[15px]">{{ usual().text }} <a class="link ml-1" routerLink="/ouvertures" [queryParams]="{ coups: usual().line, couleur: side() }">Explorer la suite</a></p>
+      </div>
+    </section>
+
+    <h2 class="sr-only">Statistiques de l'ouverture</h2>
+    <hlm-tabs tab="essentiel" class="mt-16">
+      <hlm-tabs-list variant="line" class="scroller" aria-label="Statistiques de l'ouverture">
+        <button hlmTabsTrigger="essentiel">L'essentiel</button>
+        <button hlmTabsTrigger="variantes">Variantes</button>
+        <button hlmTabsTrigger="theorie">Sortie du livre</button>
+        <button hlmTabsTrigger="erreurs">Erreurs</button>
+        <button hlmTabsTrigger="temps">Progression</button>
+        <button hlmTabsTrigger="adversaires">Adversaires</button>
+        <button hlmTabsTrigger="pendule">Pendule</button>
+        <button hlmTabsTrigger="deroulement">Déroulement</button>
+        <button hlmTabsTrigger="parties">Parties</button>
+      </hlm-tabs-list>
+
+      <div hlmTabsContent="essentiel" class="pt-8">
+        <ng-template hlmTabsContentLazy>
+          <div class="grid gap-x-16 gap-y-10 lg:grid-cols-2">
+            <dl class="facts">
+              <div><dt>Performance Elo</dt><dd>{{ r.performance ?? '–' }}@if (r.performance && r.ownRating) {<small class="num block text-sm font-normal text-muted-foreground">votre moyenne alors : {{ r.ownRating }}</small>}</dd></div>
+              <div><dt>Part de vos parties</dt><dd>{{ percent(share()) }}</dd></div>
+              <div><dt>Durée moyenne</dt><dd>{{ decimal(r.averageMoves) }} coups</dd></div>
+              <div><dt>Dans le livre</dt><dd>{{ decimal(r.bookMoves) }} coups</dd></div>
+              @if (r.bestWin; as g) {
+                <div><dt>Plus belle victoire</dt><dd><a class="link" [routerLink]="['/analyse', g.id]">{{ g.opponent }} ({{ g.opponentRating }}, {{ signed(g.gap!) }})</a></dd></div>
+              }
+              @if (r.worstLoss; as g) {
+                <div><dt>Pire défaite</dt><dd><a class="link" [routerLink]="['/analyse', g.id]">{{ g.opponent }} ({{ g.opponentRating }}, {{ signed(g.gap!) }})</a></dd></div>
+              }
+              <div><dt>Jouée depuis</dt><dd>{{ date(r.first) }}</dd></div>
+              <div><dt>Dernière fois</dt><dd>{{ date(r.last) }}</dd></div>
+            </dl>
+            <div class="grid content-start gap-8">
+              @for (s of r.bySide; track s.color) {
+                <div>
+                  <h3 class="flex items-center gap-2.5"><i class="side" [class]="s.color"></i>Avec les {{ s.color === 'white' ? 'Blancs' : 'Noirs' }}<ca-verdict class="ml-auto" [value]="s.summary.verdict" [size]="26" /></h3>
+                  <ca-wdl class="mt-2 mb-2" [tally]="s.tally" [size]="22" />
+                  <p class="text-sm text-muted-foreground"><b class="num text-foreground">{{ percent(s.summary.score) }}</b> des points sur {{ plural(s.summary.n, 'partie') }}, {{ percent(s.summary.score - s.summary.delta) }} attendus</p>
+                </div>
+              }
+              <a hlmBtn class="justify-self-start" routerLink="/puzzles" [queryParams]="{ ouverture: tag() }">Puzzles de cette ouverture</a>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+
+      <div hlmTabsContent="variantes" class="pt-6">
+        <ng-template hlmTabsContentLazy>
+          <div hlmTableContainer>
+            <table hlmTable>
+              <thead hlmTHead>
+                <tr hlmTr><th hlmTh>Variante</th><th hlmTh class="text-right">Parties</th><th hlmTh class="text-right">Points</th><th hlmTh class="hidden text-right md:table-cell">Attendu</th><th hlmTh class="hidden text-right md:table-cell">Performance</th><th hlmTh class="text-center">Verdict</th><th hlmTh class="hidden w-[28%] sm:table-cell"><span class="sr-only">Répartition</span></th></tr>
+              </thead>
+              <tbody hlmTBody>
+                @for (v of variations(); track v.name) {
+                  <tr hlmTr [attr.data-state]="variation() === v.name ? 'selected' : null">
+                    <td hlmTd class="whitespace-normal"><button type="button" class="link text-left font-semibold" (click)="variation.set(variation() === v.name ? 'all' : v.name)">{{ v.label }}</button></td>
+                    <td hlmTd class="num text-right">{{ number(v.total) }}</td>
+                    <td hlmTd class="num text-right font-bold">{{ percent(v.score) }}</td>
+                    <td hlmTd class="num hidden text-right text-muted-foreground md:table-cell">{{ percent(v.score - v.delta) }}</td>
+                    <td hlmTd class="num hidden text-right md:table-cell">{{ v.performance ?? '–' }}</td>
+                    <td hlmTd class="text-center"><ca-verdict [value]="v.verdict" /></td>
+                    <td hlmTd class="hidden sm:table-cell"><ca-wdl [tally]="v" /></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-4 text-sm text-muted-foreground">Cliquez une variante pour ne garder qu'elle dans toute la fiche.</p>
+        </ng-template>
+      </div>
+
+      <div hlmTabsContent="theorie" class="pt-8">
+        <ng-template hlmTabsContentLazy>
+          <p class="mb-6 max-w-[62ch] text-[17px]">
+            Vos parties restent <b>{{ decimal(r.bookMoves) }} coups</b> en moyenne dans les positions répertoriées. Dans {{ percent(deviations().mineShare) }} des cas, c'est vous qui en sortez.
+          </p>
+          <div class="grid gap-x-16 gap-y-10 lg:grid-cols-2">
+            <div>
+              <h3 class="mb-2">Ce qui se joue juste après</h3>
+              <ul>
+                @for (d of deviations().list; track d.line.join(' ')) {
+                  <li class="grid grid-cols-[1fr_auto_auto] items-center gap-x-5 border-b py-3">
+                    <div class="min-w-0">
+                      <a class="link num font-bold" routerLink="/ouvertures" [queryParams]="{ coups: d.line.join(' '), couleur: side() }">{{ settings.san(d.san) }}</a>
+                      <span class="ml-2 text-sm">{{ d.mine ? 'joué par vous' : "joué par l'adversaire" }}</span>
+                      <p class="num narrow truncate text-[13px] text-muted-foreground">{{ sanLine(d.line) }}</p>
+                    </div>
+                    <span class="num text-right text-sm"><b>{{ percent(d.score) }}</b><br /><span class="text-muted-foreground">{{ plural(d.n, 'partie') }}</span></span>
+                    <ca-verdict [value]="d.verdict" [size]="26" />
+                  </li>
+                } @empty {
+                  <li class="text-muted-foreground">Aucune suite ne s'est répétée.</li>
+                }
+              </ul>
+            </div>
+            <ca-breakdown title="Résultats selon la longueur du livre" by="theorie" [games]="games()" />
+          </div>
+        </ng-template>
+      </div>
+
+      <div hlmTabsContent="erreurs" class="pt-8">
+        <ng-template hlmTabsContentLazy>
+          @let e = engine();
+          @if (e.games) {
+            <p class="max-w-[62ch] text-[17px]">
+              Sur {{ plural(e.games, 'partie analysée', 'parties analysées') }} :
+              @if (e.accuracy !== null) {<b>{{ percent(e.accuracy) }} de précision</b> sur vos douze premiers coups}
+              @if (e.afterTen !== null) {, et {{ percent(e.afterTen) }} de chances de gain après dix coups}.
+            </p>
+            @if (mistakes().length) {
+              <h3 class="mt-8 mb-4">Ce qu'il fallait jouer</h3>
+              <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                @for (m of mistakes(); track m.fen + m.san) {
+                  <li>
+                    <ca-board [fen]="m.fen" [lastMove]="m.last" [orientation]="m.side" [coordinates]="false" [arrows]="[{ uci: m.playedUci, kind: 'played' }, { uci: m.best, kind: 'best' }]" />
+                    <p class="mt-3 text-[15px]"><b class="text-flag-text">{{ m.played }}</b> au lieu de <b>{{ m.better }}</b>{{ m.games.length > 1 ? ', ' + m.games.length + ' fois' : '' }}</p>
+                    <p class="text-sm text-muted-foreground">{{ m.loss.toFixed(0) }} points de chances de gain perdus. <a class="link" [routerLink]="['/analyse', m.games[0].id]">Voir la partie</a></p>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="mt-6 text-muted-foreground">Aucune erreur dans vos douze premiers coups sur ces parties.</p>
+            }
+          } @else {
+            <p class="max-w-[62ch] text-[17px]">Stockfish n'a encore vu aucune de ces parties. Faites-lui en analyser quelques-unes : vos erreurs d'ouverture apparaîtront ici, avec le bon coup.</p>
+          }
+          @if (toAnalyse().length) {
+            <button hlmBtn type="button" class="mt-8" [disabled]="analysis.batchRunning()" (click)="analyse()">
+              @if (analysis.batch(); as b) {Analyse {{ b.done }}/{{ b.total }}} @else {Analyser {{ plural(toAnalyse().length, 'partie') }} de cette ouverture}
+            </button>
+          }
+        </ng-template>
+      </div>
+
+      <div hlmTabsContent="temps" class="pt-8">
+        <ng-template hlmTabsContentLazy>
+          @if (balance().length > 1) {
+            <h3>Points gagnés ou perdus face au score attendu, cumulés</h3>
+            <ca-line-chart class="mt-3" name="Points cumulés face au score attendu" [points]="balance()" [signed]="true" [height]="260" />
+          }
+          <h3 class="mt-10 mb-1">Par trimestre</h3>
+          <ul class="max-w-3xl">
+            @for (q of quarters(); track q.label) {
+              <li class="grid grid-cols-[minmax(130px,1fr)_auto_64px_36px] items-center gap-x-5 border-b py-2.5 text-sm">
+                <span class="font-semibold">{{ q.label }}</span>
+                <span class="num text-muted-foreground">{{ plural(q.n, 'partie') }}</span>
+                <b class="num text-right">{{ percent(q.score) }}</b>
+                <ca-verdict class="justify-self-end" [value]="q.verdict" />
+              </li>
+            }
+          </ul>
+        </ng-template>
+      </div>
+
+      <div hlmTabsContent="adversaires" class="pt-8">
+        <ng-template hlmTabsContentLazy>
+          <div class="grid gap-x-16 gap-y-10 lg:grid-cols-2">
+            <ca-breakdown title="Écart de classement" by="ecart" [games]="games()" />
+            <ca-breakdown title="Niveau de l'adversaire" by="niveau" [games]="games()" />
+          </div>
+        </ng-template>
+      </div>
+
+      <div hlmTabsContent="pendule" class="pt-8">
+        <ng-template hlmTabsContentLazy>
+          <div class="grid gap-x-16 gap-y-10 lg:grid-cols-2">
+            <ca-clock-chart [games]="games()" />
+            <ca-breakdown title="Résultats par cadence" by="cadence" [games]="games()" />
+          </div>
+        </ng-template>
+      </div>
+
+      <div hlmTabsContent="deroulement" class="pt-8">
+        <ng-template hlmTabsContentLazy>
+          <div class="grid gap-x-16 gap-y-10 lg:grid-cols-2">
+            <ca-breakdown title="Longueur de la partie" by="duree" [games]="games()" />
+            <ca-breakdown title="Votre roque" by="roque" [games]="games()" />
+            <ca-breakdown title="Roque de l'adversaire" by="roqueadv" [games]="games()" />
+            <div class="grid content-start gap-8 sm:grid-cols-2">
+              @for (e of endings(); track e.title) {
+                <div>
+                  <h3 class="mb-3">{{ e.title }}</h3>
+                  @for (x of e.rows; track x.label) {
+                    <div class="mb-3 grid grid-cols-[1fr_auto] gap-x-4 text-sm"><span>{{ x.label }}</span><b class="num">{{ percent(x.share) }}</b><i class="col-span-2 mt-1 block h-2" [style.width.%]="x.share" [style.background]="e.color"></i></div>
+                  } @empty {
+                    <p class="text-sm text-muted-foreground">Jamais.</p>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </ng-template>
+      </div>
+
+      <div hlmTabsContent="parties" class="pt-6">
+        <ng-template hlmTabsContentLazy>
+          <ul>
+            @for (g of games().slice(0, shown()); track g.id) {
+              <li class="relative grid grid-cols-[24px_12px_minmax(0,1fr)_auto] items-center gap-x-3 border-b py-2.5 text-sm hover:bg-muted md:grid-cols-[24px_12px_220px_minmax(0,1fr)_auto]">
+                <ca-score [outcome]="g.outcome" /><i class="side" [class]="g.color"></i>
+                <span class="truncate"><a class="row-link font-bold" [routerLink]="['/analyse', g.id]">{{ g.opponent }}</a><span class="num ml-2 text-muted-foreground">{{ g.opponentRating || '' }}</span></span>
+                <span class="num narrow hidden truncate text-muted-foreground md:block">{{ sanLine(g.moves.split(' ', 14)) }}</span>
+                <span class="num text-muted-foreground">{{ date(g.date) }}</span>
+              </li>
+            }
+          </ul>
+          @if (games().length > shown()) {
+            <button hlmBtn variant="outline" type="button" class="mt-6" (click)="shown.set(shown() + 40)">Afficher plus</button>
+          }
+        </ng-template>
+      </div>
+    </hlm-tabs>
+  }
+</div>

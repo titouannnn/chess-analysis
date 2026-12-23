@@ -20,7 +20,7 @@ describe('statistiques', () => {
   it('garde le dernier classement du jour, dans l’ordre chronologique', () => {
     const d = (day: number, h: number) => new Date(2025, 0, day, h).getTime();
     const games = [game({ date: d(2, 9), rating: 1230 }), game({ date: d(1, 20), rating: 1210 }), game({ date: d(1, 10), rating: 1190 }), game({ date: d(1, 9), rating: 900, timeClass: 'blitz' })];
-    expect(ratingSeries(games, 'rapid').map((p) => p.rating)).toEqual([1210, 1230]);
+    expect(ratingSeries(games, 'rapid').map((p) => p.value)).toEqual([1210, 1230]);
   });
 
   it('remplit les mois sans partie', () => {

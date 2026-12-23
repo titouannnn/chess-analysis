@@ -11,7 +11,54 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve",
-    "moduleResolution": "bundler"
+    "moduleResolution": "bundler",
+    "paths": {
+      "@spartan-ng/helm/button": [
+        "./src/ui/button/src/index.ts"
+      ],
+      "@spartan-ng/helm/utils": [
+        "./src/ui/utils/src/index.ts"
+      ],
+      "@spartan-ng/helm/badge": [
+        "./src/ui/badge/src/index.ts"
+      ],
+      "@spartan-ng/helm/input": [
+        "./src/ui/input/src/index.ts"
+      ],
+      "@spartan-ng/helm/native-select": [
+        "./src/ui/native-select/src/index.ts"
+      ],
+      "@spartan-ng/helm/table": [
+        "./src/ui/table/src/index.ts"
+      ],
+      "@spartan-ng/helm/tabs": [
+        "./src/ui/tabs/src/index.ts"
+      ],
+      "@spartan-ng/helm/toggle-group": [
+        "./src/ui/toggle-group/src/index.ts"
+      ],
+      "@spartan-ng/helm/toggle": [
+        "./src/ui/toggle/src/index.ts"
+      ],
+      "@spartan-ng/helm/dropdown-menu": [
+        "./src/ui/dropdown-menu/src/index.ts"
+      ],
+      "@spartan-ng/helm/command": [
+        "./src/ui/command/src/index.ts"
+      ],
+      "@spartan-ng/helm/input-group": [
+        "./src/ui/input-group/src/index.ts"
+      ],
+      "@spartan-ng/helm/textarea": [
+        "./src/ui/textarea/src/index.ts"
+      ],
+      "@spartan-ng/helm/dialog": [
+        "./src/ui/dialog/src/index.ts"
+      ],
+      "@spartan-ng/helm/tooltip": [
+        "./src/ui/tooltip/src/index.ts"
+      ]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
@@ -20,5 +67,12 @@
     "strictTemplates": true
   },
   "files": [],
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.spec.json" }]
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
 }

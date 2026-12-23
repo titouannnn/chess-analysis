@@ -13,7 +13,7 @@
       // Thème appliqué avant le premier affichage, pour éviter un flash.
       try {
         var t = JSON.parse(localStorage.getItem('ca:settings') || '{}').theme;
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
       } catch (e) {}
     </script>
   </head>

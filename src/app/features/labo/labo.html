@@ -1,0 +1,89 @@
+<div class="page">
+  <h1>Labo</h1>
+  @if (library.games().length) {
+    <ca-filter-phrase class="mt-4" />
+  }
+
+  @if (!library.filtered().length) {
+    <ca-no-games />
+  } @else {
+    <p class="mt-10 max-w-[30ch] text-[clamp(26px,3.7vw,50px)] leading-[1.32] font-medium tracking-tight">
+      Montrez-moi
+      <ca-phrase-select label="Mesure" [choices]="measures" [(value)]="measureKey" />
+      par
+      <ca-phrase-select label="Premier critère" [choices]="dimensions" [(value)]="byKey" />,
+      puis par
+      <ca-phrase-select label="Second critère" [choices]="secondary()" [(value)]="thenKey" />,
+      à partir de
+      <ca-phrase-select label="Nombre minimum de parties" [choices]="minimums" [(value)]="minKey" />.
+    </p>
+    <p class="mt-5 text-[15px] text-muted-foreground">{{ measure().help }}@if (hidden()) { {{ plural(hidden(), 'groupe trop petit est masqué', 'groupes trop petits sont masqués') }}.}</p>
+
+    <section class="mt-10" aria-label="Résultats">
+      @if (!rows().length) {
+        <p class="bg-secondary p-8 font-semibold">Aucun groupe n'a assez de parties. Baissez le minimum.</p>
+      } @else if (columns().length) {
+        <div hlmTableContainer>
+          <table hlmTable class="border-separate border-spacing-0.5">
+            <thead hlmTHead>
+              <tr><th hlmTh><span class="sr-only">Critère</span></th><th hlmTh class="text-right">Ensemble</th>
+                @for (c of columns(); track c.key) {
+                  <th hlmTh class="text-center">{{ c.label }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows().slice(0, limit()); track r.slot.key) {
+                <tr>
+                  <th scope="row" class="py-1.5 pr-4 text-left font-semibold md:w-80">{{ r.slot.label }} <span class="num ml-1 font-normal text-muted-foreground">{{ r.count }}</span></th>
+                  <td class="num px-3 text-right font-bold">{{ r.text }}</td>
+                  @for (c of r.cells; track c.slot.key) {
+                    <td class="num h-11 min-w-20 text-center font-semibold" [style.background]="c.color.bg" [style.color]="c.color.fg" [title]="plural(c.games.length, 'partie')">{{ c.text }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <ol data-testid="labo-rows">
+          @for (r of rows().slice(0, limit()); track r.slot.key) {
+            <li class="border-b">
+              <button type="button" class="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 py-2.5 text-left hover:bg-muted md:grid-cols-[minmax(180px,300px)_84px_minmax(0,1fr)_auto]" (click)="toggle(r.slot.key)" [attr.aria-expanded]="opened() === r.slot.key">
+                <span class="font-semibold">{{ r.slot.label }}</span>
+                <b class="num text-right text-xl" [class.text-flag-text]="r.negative">{{ r.text }}</b>
+                <span class="col-span-2 h-4 md:col-span-1">
+                  @if (measure().format === 'signed') {
+                    <span class="relative block h-full"><i class="absolute h-full" [style.width.%]="r.width / 2" [style.left.%]="r.negative ? 50 - r.width / 2 : 50" [style.background]="r.negative ? 'var(--loss)' : 'var(--win)'"></i><i class="absolute left-1/2 h-full w-px bg-muted-foreground"></i></span>
+                  } @else {
+                    <i class="block h-full bg-foreground" [style.width.%]="r.width"></i>
+                  }
+                </span>
+                <span class="num hidden text-right text-sm text-muted-foreground md:block">{{ plural(r.count, 'partie') }}</span>
+              </button>
+              @if (opened() === r.slot.key) {
+                <ul class="mb-4 grid gap-x-10 bg-muted p-4 text-sm md:grid-cols-2">
+                  @for (g of r.games.slice(0, 10); track g.id) {
+                    <li class="flex items-center gap-3 py-1"><ca-score [outcome]="g.outcome" /><i class="side" [class]="g.color"></i><a class="link truncate" [routerLink]="['/analyse', g.id]">{{ g.opponent }}</a><span class="num ml-auto text-muted-foreground">{{ date(g.date) }}</span></li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ol>
+      }
+      @if (rows().length > limit()) {
+        <button type="button" class="link mt-6 font-semibold" (click)="limit.set(limit() + 50)">Voir la suite</button>
+      }
+    </section>
+
+    <section class="mt-16" aria-labelledby="idees">
+      <h2 id="idees" class="mb-4">Par exemple</h2>
+      <ul class="grid gap-x-16 md:grid-cols-2">
+        @for (i of ideas; track i.label) {
+          <li><button type="button" class="link py-2 text-left text-[16px]" (click)="ask(i)">{{ i.label }}</button></li>
+        }
+      </ul>
+    </section>
+  }
+</div>

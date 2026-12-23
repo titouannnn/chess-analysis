@@ -8,22 +8,22 @@
         </div>
       }
       <div class="player">
-        <span class="piece-dot" [class]="side"></span>
+        <span class="side" [class]="side"></span>
         <strong>{{ players()?.[side] ?? (side === 'white' ? 'Blancs' : 'Noirs') }}</strong>
-        <span class="muted num">{{ (side === 'white' ? players()?.whiteRating : players()?.blackRating) ?? '' }}</span>
+        <span class="soft num">{{ (side === 'white' ? players()?.whiteRating : players()?.blackRating) ?? '' }}</span>
         @if (clocks(); as c) {
           <span class="clock num" [class.running]="info().turn === side">{{ c[side] }}</span>
         }
       </div>
     }
     <div class="controls">
-      <button type="button" class="icon-btn" aria-label="Début" title="Début (↑)" (click)="goToPly(0)" [disabled]="!node().parent"><ca-icon name="first" /></button>
-      <button type="button" class="icon-btn" aria-label="Coup précédent" title="Coup précédent (←)" (click)="step(-1)" [disabled]="!node().parent"><ca-icon name="left" /></button>
-      <button type="button" class="icon-btn" aria-label="Coup suivant" title="Coup suivant (→)" (click)="step(1)" [disabled]="!node().children.length"><ca-icon name="right" /></button>
-      <button type="button" class="icon-btn" aria-label="Fin" title="Fin (↓)" (click)="toEnd()" [disabled]="!node().children.length"><ca-icon name="last" /></button>
+      <button type="button" hlmBtn variant="secondary" size="icon" aria-label="Début" title="Début (↑)" (click)="goToPly(0)" [disabled]="!node().parent"><ng-icon name="lucideChevronFirst" /></button>
+      <button type="button" hlmBtn variant="secondary" size="icon" aria-label="Coup précédent" title="Coup précédent (←)" (click)="step(-1)" [disabled]="!node().parent"><ng-icon name="lucideChevronLeft" /></button>
+      <button type="button" hlmBtn variant="secondary" size="icon" aria-label="Coup suivant" title="Coup suivant (→)" (click)="step(1)" [disabled]="!node().children.length"><ng-icon name="lucideChevronRight" /></button>
+      <button type="button" hlmBtn variant="secondary" size="icon" aria-label="Fin" title="Fin (↓)" (click)="toEnd()" [disabled]="!node().children.length"><ng-icon name="lucideChevronLast" /></button>
       <span class="gap"></span>
-      <button type="button" class="icon-btn" aria-label="Retourner l'échiquier" title="Retourner l'échiquier (F)" (click)="flip()"><ca-icon name="flip" /></button>
-      <button type="button" class="icon-btn" [class.on]="engineOn()" [attr.aria-pressed]="engineOn()" aria-label="Moteur en direct" title="Moteur en direct (M)" (click)="engineOn.set(!engineOn())"><ca-icon name="cpu" /></button>
+      <button type="button" hlmBtn variant="secondary" size="icon" aria-label="Retourner l'échiquier" title="Retourner l'échiquier (F)" (click)="flip()"><ng-icon name="lucideArrowUpDown" /></button>
+      <button type="button" hlmBtn variant="secondary" size="icon" [class.on]="engineOn()" [attr.aria-pressed]="engineOn()" data-testid="engine" aria-label="Moteur en direct" title="Moteur en direct (M)" (click)="engineOn.set(!engineOn())"><ng-icon name="lucideCpu" /></button>
     </div>
   </section>
 
@@ -32,7 +32,7 @@
       <div>
         <h1>{{ opening()?.name ?? (hasMoves() ? 'Analyse' : 'Échiquier libre') }}</h1>
         @if (game(); as g) {
-          <p class="muted small">
+          <p class="note">
             {{ date(g.date) }}, {{ timeControl(g.timeControl) }}
             @if (g.url) {
               · <a [href]="g.url" target="_blank" rel="noopener">{{ g.platform === 'lichess' ? 'Lichess' : 'Chess.com' }}</a>
@@ -40,31 +40,31 @@
           </p>
         }
       </div>
-      <button type="button" class="btn btn-sm" (click)="importing.set(!importing())" [attr.aria-expanded]="importing()"><ca-icon name="upload" [size]="16" />Importer</button>
+      <button type="button" hlmBtn variant="secondary" size="sm" (click)="importing.set(!importing())" [attr.aria-expanded]="importing()">Importer</button>
     </header>
 
     @if (missing()) {
-      <div class="notice error">
+      <div class="block missing">
         <span>Cette partie n'est pas dans les parties chargées sur cet appareil.</span>
-        <a class="btn btn-sm" routerLink="/">Importer mes parties</a>
+        <a hlmBtn variant="secondary" size="sm" routerLink="/">Importer mes parties</a>
       </div>
     }
 
     @if (importing() || (!hasMoves() && !node().parent && !engineOn())) {
-      <form class="card import" (ngSubmit)="importText()">
-        <label class="field">
+      <form class="block import" (ngSubmit)="importText()">
+        <label class="grid gap-2">
           <span>Collez un PGN ou une position FEN</span>
-          <textarea class="input num" name="pgn" rows="5" spellcheck="false" placeholder="1. e4 e5 2. Nf3 Nc6…" [ngModel]="text()" (ngModelChange)="text.set($event); importError.set('')"></textarea>
+          <textarea hlmTextarea class="num min-h-32 text-base" name="pgn" rows="5" spellcheck="false" placeholder="1. e4 e5 2. Nf3 Nc6…" [ngModel]="text()" (ngModelChange)="text.set($event); importError.set('')"></textarea>
         </label>
         @if (importError()) {
           <p class="error" role="alert">{{ importError() }}</p>
         }
         <div class="actions">
-          <button type="submit" class="btn btn-primary">Charger et analyser</button>
-          <label class="btn file">Choisir un fichier<input type="file" accept=".pgn,.txt" (change)="importFile($event)" /></label>
+          <button type="submit" hlmBtn>Charger et analyser</button>
+          <label class="file">Choisir un fichier<input type="file" accept=".pgn,.txt" (change)="importFile($event)" /></label>
         </div>
         @if (!hasMoves()) {
-          <p class="muted small">
+          <p class="note">
             Ou jouez directement sur l'échiquier.
             @if (library.games().length) {
               Vos parties sont dans <a routerLink="/parties">la liste des parties</a>.
@@ -75,8 +75,8 @@
     }
 
     @if (retry(); as s) {
-      <div class="card retry" aria-live="polite">
-        <div class="card-head">
+      <div class="block retry" aria-live="polite">
+        <div class="retry-head">
           <h2>Rejouer les erreurs</h2>
           <p class="num">{{ s.index + 1 }} sur {{ s.list.length }}</p>
         </div>
@@ -105,28 +105,28 @@
           }
           <div class="actions">
             @if (s.status === 'wrong') {
-              <button type="button" class="btn btn-primary" (click)="retryAgain()">Réessayer</button>
+              <button type="button" hlmBtn (click)="retryAgain()">Réessayer</button>
             }
             @if (s.status === 'solved' || s.status === 'shown') {
               @if (s.index + 1 < s.list.length) {
-                <button type="button" class="btn btn-primary" (click)="nextMistake(1)">Erreur suivante</button>
+                <button type="button" hlmBtn (click)="nextMistake(1)">Erreur suivante</button>
               } @else {
                 <p class="ok"><strong>Terminé : {{ s.solved }} sur {{ s.list.length }}.</strong></p>
               }
             }
             @if (s.status === 'find' || s.status === 'wrong') {
-              <button type="button" class="btn" (click)="showSolution()">Voir la solution</button>
+              <button type="button" hlmBtn variant="secondary" (click)="showSolution()">Voir la solution</button>
             }
-            <button type="button" class="btn btn-ghost" (click)="quitRetry()">Quitter</button>
+            <button type="button" hlmBtn variant="ghost" (click)="quitRetry()">Quitter</button>
           </div>
         }
       </div>
     } @else {
       @if (engineOn()) {
-        <div class="card engine">
+        <div class="block engine">
           <div class="engine-head">
             <strong class="num">{{ evalText(evaluation()) }}</strong>
-            <span class="muted small">{{ live.failed() ? 'Moteur indisponible' : depth() ? 'Stockfish 19, profondeur ' + depth() : info().over ? 'Partie terminée' : 'Stockfish réfléchit…' }}</span>
+            <span class="note">{{ live.failed() ? 'Moteur indisponible' : depth() ? 'Stockfish 19, profondeur ' + depth() : info().over ? 'Partie terminée' : 'Stockfish réfléchit…' }}</span>
           </div>
           @for (l of lines(); track l.rank) {
             <button type="button" class="line" (click)="onPlay(l.uci)">
@@ -137,12 +137,12 @@
       }
 
       @if (hasMoves()) {
-        <div class="card report">
+        <div class="block report">
           @if (progress() !== null) {
             <div class="running" role="status">
               <span>Analyse en cours<b class="num">{{ percent(progress()! * 100) }}</b></span>
-              <div class="progress"><i [style.width.%]="progress()! * 100"></i></div>
-              <button type="button" class="btn btn-sm" (click)="cancelAnalysis()">Annuler</button>
+              <div class="bar"><i [style.width.%]="progress()! * 100"></i></div>
+              <button type="button" hlmBtn variant="secondary" size="sm" (click)="cancelAnalysis()">Annuler</button>
             </div>
           } @else if (report()) {
             <ca-eval-graph [evals]="report()!.evals" [reports]="report()!.reports" [sans]="sans()" [ply]="ply()" (select)="goToPly($event)" />
@@ -150,8 +150,8 @@
               <thead>
                 <tr>
                   <th scope="col"><span class="sr-only">Critère</span></th>
-                  <th scope="col"><span class="piece-dot white"></span><span class="sr-only">Blancs</span></th>
-                  <th scope="col"><span class="piece-dot black"></span><span class="sr-only">Noirs</span></th>
+                  <th scope="col"><span class="side white"></span><span class="sr-only">Blancs</span></th>
+                  <th scope="col"><span class="side black"></span><span class="sr-only">Noirs</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -163,16 +163,20 @@
             </table>
             @if (mistakes().white.length || mistakes().black.length) {
               <div class="actions">
-                <span class="muted small">Rejouer les erreurs</span>
+                <span class="note">Rejouer les erreurs</span>
                 @for (c of sides; track c) {
-                  <button type="button" class="btn btn-sm" (click)="startRetry(c)" [disabled]="!mistakes()[c].length"><span class="piece-dot" [class]="c"></span>{{ c === 'white' ? 'Blancs' : 'Noirs' }} ({{ mistakes()[c].length }})</button>
+                  <button type="button" hlmBtn variant="secondary" size="sm" (click)="startRetry(c)" [disabled]="!mistakes()[c].length"><span class="side" [class]="c"></span>{{ c === 'white' ? 'Blancs' : 'Noirs' }} ({{ mistakes()[c].length }})</button>
                 }
               </div>
             }
           } @else {
             <div class="launch">
-              <button type="button" class="btn btn-primary" (click)="analyse()"><ca-icon name="cpu" [size]="18" />Analyser la partie</button>
-              <ca-segmented label="Niveau d'analyse" [options]="levels" [value]="settings.level()" (valueChange)="settings.set({ level: $event })" />
+              <button type="button" hlmBtn (click)="analyse()">Analyser la partie</button>
+              <div hlmToggleGroup type="single" [nullable]="false" [value]="settings.level()" (valueChange)="settings.set({ level: $any($event) })" aria-label="Niveau d'analyse">
+                @for (l of levels; track l.value) {
+                  <button hlmToggleGroupItem type="button" [value]="l.value">{{ l.label }}</button>
+                }
+              </div>
             </div>
             @if (analysisError()) {
               <p class="error" role="alert">{{ analysisError() }}</p>
@@ -180,7 +184,7 @@
           }
         </div>
 
-        <div class="card moves">
+        <div class="block moves">
           @if (current(); as c) {
             <p class="verdict">
               <i class="q" [class]="'q-' + c.class">{{ classes[c.class].glyph }}</i>
@@ -223,12 +227,12 @@
             }
           </div>
           <div class="tools">
-            <button type="button" class="btn btn-sm btn-ghost" (click)="copy('pgn')"><ca-icon [name]="copied() === 'pgn' ? 'check' : 'copy'" [size]="16" />PGN</button>
-            <button type="button" class="btn btn-sm btn-ghost" (click)="copy('fen')"><ca-icon [name]="copied() === 'fen' ? 'check' : 'copy'" [size]="16" />FEN</button>
+            <button type="button" hlmBtn variant="ghost" size="sm" (click)="copy('pgn')">{{ copied() === 'pgn' ? 'Copié' : 'Copier le PGN' }}</button>
+            <button type="button" hlmBtn variant="ghost" size="sm" (click)="copy('fen')">{{ copied() === 'fen' ? 'Copié' : 'Copier le FEN' }}</button>
             @if (!onMainline()) {
-              <button type="button" class="btn btn-sm btn-ghost" (click)="deleteVariation()"><ca-icon name="trash" [size]="16" />Supprimer la variante</button>
+              <button type="button" hlmBtn variant="ghost" size="sm" (click)="deleteVariation()">Supprimer la variante</button>
             }
-            <button type="button" class="btn btn-sm btn-ghost new" (click)="newBoard()">Nouvel échiquier</button>
+            <button type="button" hlmBtn variant="ghost" size="sm" class="new" (click)="newBoard()">Nouvel échiquier</button>
           </div>
         </div>
       }

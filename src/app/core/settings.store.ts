@@ -4,11 +4,14 @@ import type { AnalysisLevel } from './engine/analysis.service';
 
 export type Theme = 'system' | 'light' | 'dark';
 export type Notation = 'fr' | 'en';
+/** « geo » : jeu géométrique inspiré du Bauhaus. */
+export type Pieces = 'classic' | 'geo';
 
 interface Settings {
   theme: Theme;
   notation: Notation;
   level: AnalysisLevel;
+  pieces: Pieces;
 }
 
 const KEY = 'ca:settings';
@@ -32,19 +35,21 @@ export function writeJson(key: string, value: unknown): void {
 
 @Injectable({ providedIn: 'root' })
 export class SettingsStore {
-  private readonly state = signal<Settings>({ theme: 'system', notation: 'fr', level: 'standard', ...readJson<Partial<Settings>>(KEY, {}) });
+  private readonly state = signal<Settings>({ theme: 'system', notation: 'fr', level: 'standard', pieces: 'classic', ...readJson<Partial<Settings>>(KEY, {}) });
 
   readonly theme = computed(() => this.state().theme);
   readonly notation = computed(() => this.state().notation);
   readonly level = computed(() => this.state().level);
+  readonly pieces = computed(() => this.state().pieces);
+  private readonly systemDark = signal(matchMedia('(prefers-color-scheme: dark)').matches);
+  readonly dark = computed(() => (this.theme() === 'system' ? this.systemDark() : this.theme() === 'dark'));
 
   constructor() {
     effect(() => {
-      const s = this.state();
-      writeJson(KEY, s);
-      if (s.theme === 'system') delete document.documentElement.dataset['theme'];
-      else document.documentElement.dataset['theme'] = s.theme;
+      writeJson(KEY, this.state());
     });
+    effect(() => document.documentElement.classList.toggle('dark', this.dark()));
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => this.systemDark.set(e.matches));
   }
 
   set(patch: Partial<Settings>): void {

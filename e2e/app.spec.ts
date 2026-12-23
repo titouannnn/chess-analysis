@@ -6,29 +6,29 @@ test.describe('import', () => {
     await page.getByLabel('Pseudo').fill('titouannnnnn');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/tableau-de-bord/);
-    await expect(page.getByText('23 parties sur 23')).toBeVisible();
+    await expect(page.getByTestId('total')).toHaveText('23 parties');
     await expect(page.locator('ca-line-chart svg').first()).toBeVisible();
 
     await page.unrouteAll();
     await page.route(/chess\.com|lichess/, (r) => r.abort());
     await page.reload();
-    await expect(page.getByText('23 parties sur 23')).toBeVisible();
+    await expect(page.getByTestId('total')).toHaveText('23 parties');
   });
 
   test('Lichess : importe le flux de parties', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Lichess' }).click();
+    await page.getByText('Lichess', { exact: true }).click();
     await page.getByLabel('Pseudo').fill('joueurtest');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'JoueurTest' })).toBeVisible();
-    await expect(page.getByText('60 parties sur 60')).toBeVisible();
+    await expect(page.getByTestId('total')).toHaveText('60 parties');
   });
 
   test('reconnaît une adresse de profil collée', async ({ page }) => {
     await page.goto('/');
     await page.getByLabel('Pseudo').fill('https://lichess.org/@/JoueurTest');
     await expect(page.getByLabel('Pseudo')).toHaveValue('JoueurTest');
-    await expect(page.getByRole('button', { name: 'Lichess' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('radio', { name: 'Lichess' }).or(page.getByRole('button', { name: 'Lichess' }))).toHaveAttribute('data-state', 'on');
   });
 
   test('explique un pseudo introuvable ou invalide', async ({ page }) => {
@@ -43,7 +43,7 @@ test.describe('import', () => {
 
   test('les anciennes adresses mènent toujours au bon endroit', async ({ page }) => {
     await page.goto('/stats-elo?pseudo=titouannnnnn&platform=chess.com');
-    await expect(page.getByText('23 parties sur 23')).toBeVisible();
+    await expect(page.getByTestId('total')).toHaveText('23 parties');
     await page.goto('/chessboard');
     await expect(page).toHaveURL(/\/analyse$/);
   });
@@ -51,35 +51,95 @@ test.describe('import', () => {
 
 test('les filtres s’appliquent partout', async ({ page }) => {
   await openDemo(page);
-  await page.getByRole('button', { name: 'Noirs', exact: true }).click();
-  const count = await page.locator('.page-head p').textContent();
-  expect(count).not.toContain('400 parties sur');
+  await page.getByLabel('Couleur jouée').selectOption('black');
+  await expect(page.getByTestId('total')).not.toHaveText('400 parties');
+  const count = (await page.getByTestId('total').textContent())!;
   await page.getByRole('link', { name: 'Parties', exact: true }).click();
-  await expect(page.locator('.tools p')).toHaveText(count!.split(' sur')[0]);
+  await expect(page.getByTestId('matching')).toHaveText(count);
   await page.getByRole('searchbox').fill('sicilienne');
   await expect(page.locator('tbody tr').first()).toContainText('Défense sicilienne');
   await page.getByRole('searchbox').fill('zzz');
   await expect(page.getByText('Aucune partie ne correspond')).toBeVisible();
 });
 
-test('explorateur d’ouvertures : l’échiquier et le tableau restent d’accord', async ({ page }) => {
+test('répertoire : l’échiquier et l’arbre restent d’accord', async ({ page }) => {
   await openDemo(page);
   await page.getByRole('link', { name: 'Ouvertures', exact: true }).click();
   await move(page, 'e2', 'e4');
   await expect(page.locator('.crumbs')).toContainText('1. e4');
-  await page.getByRole('button', { name: 'c5', exact: true }).click();
-  await expect(page.locator('#position')).toHaveText('Défense sicilienne');
+  await page.getByRole('button', { name: /^1… c5 / }).click();
+  await expect(page.getByTestId('position')).toHaveText('Défense sicilienne');
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.crumbs')).not.toContainText('c5');
-  await page.getByRole('button', { name: 'Partie italienne' }).click();
-  await expect(page.locator('#position')).toContainText('Partie italienne');
+  await page.getByText('Avec les Noirs', { exact: true }).click();
+  await expect(page.getByTestId('position')).toHaveText('Votre répertoire avec les Noirs');
+});
+
+test('fiche d’ouverture : tous les onglets, et la variante s’applique partout', async ({ page }) => {
+  await openDemo(page);
+  await page.getByRole('link', { name: 'Ouvertures', exact: true }).click();
+  await page.getByRole('link', { name: 'Partie italienne' }).click();
+  await expect(page.getByTestId('opening-name')).toHaveText('Partie italienne');
+  for (const [tab, text] of [
+    ["L'essentiel", 'Performance Elo'],
+    ['Sortie du livre', 'Ce qui se joue juste après'],
+    ['Erreurs', "Stockfish n'a encore vu aucune"],
+    ['Progression', 'Par trimestre'],
+    ['Adversaires', 'Écart de classement'],
+    ['Pendule', 'Au 20e coup'],
+    ['Déroulement', 'Votre roque'],
+    ['Parties', 'Adversaire'],
+  ]) {
+    await page.getByRole('tab', { name: tab, exact: true }).click();
+    await expect(page.getByRole('tabpanel').getByText(text).first()).toBeVisible();
+  }
+  const all = await page.locator('ca-mosaic canvas').getAttribute('aria-label');
+  await page.getByRole('tab', { name: 'Variantes' }).click();
+  await page.getByRole('tabpanel').getByRole('button').first().click();
+  await expect(page.locator('ca-mosaic canvas')).not.toHaveAttribute('aria-label', all!);
+});
+
+test('Labo : la question change les résultats et se garde dans l’adresse', async ({ page }) => {
+  await openDemo(page);
+  await page.getByRole('link', { name: 'Labo', exact: true }).click();
+  await page.getByLabel('Mesure').selectOption('ecart');
+  await page.getByLabel('Premier critère').selectOption('heure');
+  await expect(page).toHaveURL(/mesure=ecart&par=heure/);
+  await expect(page.getByTestId('labo-rows').getByRole('button').first()).toContainText(' h');
+  await page.getByTestId('labo-rows').getByRole('button').first().click();
+  await expect(page.getByTestId('labo-rows').getByRole('link').first()).toBeVisible();
+  await page.getByLabel('Second critère').selectOption('couleur');
+  await expect(page.getByRole('columnheader', { name: 'Blancs' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Premier critère')).toHaveValue('heure');
+});
+
+test('recherche globale : ouvre une fiche au clavier', async ({ page }) => {
+  await openDemo(page);
+  await page.keyboard.press('Control+k');
+  await page.getByRole('dialog').locator('input').fill('scandinave');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('opening-name')).toHaveText('Défense scandinave');
+});
+
+test('le menu joueur change le thème et les pièces, et s’en souvient', async ({ page }) => {
+  await openDemo(page);
+  await page.getByRole('button', { name: 'Démonstration' }).click();
+  await page.getByText('Case verte').click();
+  await page.getByText('Géométriques').click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.goto('/analyse');
+  await expect(page.locator('ca-board')).toHaveClass(/geo/);
 });
 
 test.describe('analyse', () => {
   test('analyse une partie, situe les erreurs et permet de les rejouer', async ({ page }) => {
     await openDemo(page);
-    await page.locator('.recent a').nth(2).click();
-    await page.getByRole('group', { name: "Niveau d'analyse" }).getByRole('button', { name: 'Rapide' }).click();
+    await page.getByRole('link', { name: 'Parties', exact: true }).click();
+    await page.locator('tbody a').nth(2).click();
+    await page.getByText('Rapide', { exact: true }).click();
     await page.getByRole('button', { name: 'Analyser la partie' }).click();
     await expect(page.getByRole('rowheader', { name: 'Précision', exact: true })).toBeVisible({ timeout: 40_000 });
     await page.keyboard.press('ArrowRight');
@@ -151,7 +211,7 @@ test('puzzle : faux coup, puis solution complète', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Indice' })).toBeEnabled();
   await move(page, 'a7', 'a6', 'black');
   await expect(page.getByRole('heading', { name: "a6 n'est pas le bon coup" })).toBeVisible();
-  await expect(page.locator('.stats small.down')).toBeVisible();
+  await expect(page.locator('.rating .down')).toBeVisible();
 
   await expect(page.getByRole('heading', { name: 'Aux Noirs de jouer' })).toBeVisible();
   await move(page, 'a5', 'c3', 'black');
@@ -159,7 +219,7 @@ test('puzzle : faux coup, puis solution complète', async ({ page }) => {
   await expect(page.locator('cg-board piece.white.queen')).toHaveCount(0);
   await page.waitForTimeout(700);
   await move(page, 'c6', 'e7', 'black');
-  await expect(page.getByRole('heading', { name: 'Résolu : Cxe7' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Résolu.: Cxe7/ })).toBeVisible();
   await expect(page.locator('.task')).toContainText('Pièce en prise');
-  await expect(page.locator('.stats')).toContainText('sur 1');
+  await expect(page.getByTestId('puzzle-stats')).toContainText('sur 1');
 });

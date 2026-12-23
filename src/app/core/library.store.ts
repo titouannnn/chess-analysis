@@ -6,15 +6,16 @@ import { importLichess } from './data/lichess';
 import { OpeningsService } from './data/openings.service';
 import { Color, Game, Platform, Profile, TimeClass, profileKey } from './models';
 import { readJson, writeJson } from './settings.store';
+import { sessions } from './stats/facts';
 import { fillGaps, mainTimeClass } from './stats/stats';
 
 export type Period = '30d' | '90d' | '1y' | 'all';
 
 export const PERIODS: readonly { value: Period; label: string; days: number }[] = [
-  { value: '30d', label: '30 jours', days: 30 },
-  { value: '90d', label: '3 mois', days: 90 },
-  { value: '1y', label: '1 an', days: 365 },
-  { value: 'all', label: 'Tout', days: Infinity },
+  { value: 'all', label: 'depuis toujours', days: Infinity },
+  { value: '1y', label: 'depuis un an', days: 365 },
+  { value: '90d', label: 'depuis trois mois', days: 90 },
+  { value: '30d', label: 'depuis un mois', days: 30 },
 ];
 
 export interface Filters {
@@ -58,6 +59,8 @@ export class LibraryStore {
       (g) => g.date >= since && (timeClass === 'all' || g.timeClass === timeClass) && (color === 'all' || g.color === color),
     );
   });
+  /** Rang de chaque partie dans sa séance de jeu, toutes cadences confondues. */
+  readonly sessions = computed(() => sessions(this.games()));
   readonly mainTimeClass = computed(() => mainTimeClass(this.games()));
   readonly timeClasses = computed(() => new Set(this.games().map((g) => g.timeClass)));
   readonly hasFilters = computed(() => Object.values(this.filters()).some((v) => v !== 'all'));

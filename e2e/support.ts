@@ -40,7 +40,7 @@ export { expect };
 export async function openDemo(page: Page): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: 'joueur de démonstration' }).click();
-  await expect(page.getByText('400 parties sur 400')).toBeVisible();
+  await expect(page.getByTestId('total')).toHaveText('400 parties');
 }
 
 /** Clique une case, l'échiquier étant vu du côté indiqué. */
