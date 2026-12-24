@@ -5,7 +5,8 @@ import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
-import { openingFamily, openingFr, openingTag } from '../../core/chess/openings';
+import { decimal, t } from '../../core/i18n';
+import { familyName, openingFamily, openingFr, openingTag, variationName } from '../../core/chess/openings';
 import { INITIAL_FEN, playSans, playUci } from '../../core/chess/position';
 import { AnalysisService } from '../../core/engine/analysis.service';
 import { LibraryStore } from '../../core/library.store';
@@ -80,8 +81,9 @@ import { WdlBar } from '../../ui/wdl-bar';
   `,
 })
 export class OpeningSheet {
+  protected readonly t = t;
   readonly tag = input.required<string>();
-  readonly couleur = input<string>();
+  readonly color = input<string>();
 
   protected readonly library = inject(LibraryStore);
   protected readonly settings = inject(SettingsStore);
@@ -97,12 +99,12 @@ export class OpeningSheet {
   /** Le nom vient de toutes les parties : il reste affiché même si les filtres ne laissent rien. */
   protected readonly name = computed(() => {
     const g = this.library.games().find((x) => openingTag(x.opening) === this.tag());
-    return g ? openingFr(openingFamily(g.opening)) : 'Ouverture';
+    return g ? familyName(g.opening) : t('Opening');
   });
   protected readonly variations = computed(() =>
     (openingStats(this.family())[0]?.variations ?? []).map((v) => ({ ...v, label: shortName(v.name), verdict: verdictOf({ z: v.z, n: v.total }), performance: performanceRating(this.family().filter((g) => g.opening === v.name)) })),
   );
-  protected readonly choices = computed(() => [{ value: 'all', label: 'Toutes les variantes' }, ...this.variations().map((v) => ({ value: v.name, label: `${v.label} (${v.total})` }))]);
+  protected readonly choices = computed(() => [{ value: 'all', label: t('All variations') }, ...this.variations().map((v) => ({ value: v.name, label: `${v.label} (${v.total})` }))]);
 
   protected readonly report = computed(() => overview(this.games()));
   protected readonly share = computed(() => (this.games().length / this.library.filtered().length) * 100);
@@ -113,7 +115,7 @@ export class OpeningSheet {
     (['win', 'loss'] as const).map((outcome) => {
       const rows = terminations(this.games(), outcome);
       const total = rows.reduce((s, r) => s + r.count, 0);
-      return { title: outcome === 'win' ? 'Comment vous gagnez' : 'Comment vous perdez', color: `var(--${outcome})`, rows: rows.map((r) => ({ label: TERMINATION_LABELS[r.reason], share: (r.count / total) * 100 })) };
+      return { title: outcome === 'win' ? t('How you win') : t('How you lose'), color: `var(--${outcome})`, rows: rows.map((r) => ({ label: TERMINATION_LABELS[r.reason], share: (r.count / total) * 100 })) };
     }),
   );
   protected readonly engine = computed(() => engineReport(this.games(), this.analysis.analyses()));
@@ -158,11 +160,11 @@ export class OpeningSheet {
   protected readonly signed = signed;
   protected readonly plural = plural;
   protected readonly date = formatDate;
-  protected readonly decimal = (n: number): string => n.toFixed(1).replace('.', ',');
+  protected readonly decimal = decimal;
 
   constructor() {
     effect(() => {
-      const c = this.couleur();
+      const c = this.color();
       this.tag();
       untracked(() => {
         this.variation.set('all');
@@ -181,11 +183,10 @@ export class OpeningSheet {
   }
 
   protected openGame(g: Game): void {
-    void this.router.navigate(['/analyse', g.id]);
+    void this.router.navigate(['/analysis', g.id]);
   }
 }
 
 function shortName(name: string): string {
-  const rest = openingFr(name).split('\u00a0: ')[1];
-  return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : 'Sans variante précise';
+  return variationName(name) || t('No specific variation');
 }

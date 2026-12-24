@@ -44,6 +44,7 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
     "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.8",
     "esbuild": "^0.28.2",
     "jsdom": "^31.3.0",
     "typescript": "~6.0",

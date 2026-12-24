@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { OpeningClassifier } from '../chess/openings';
 import { Game, Profile } from '../models';
 import { ChesscomGame, fromChesscom } from './adapters';
@@ -22,7 +23,7 @@ export async function importChesscom({ profile, openings, signal, onBatch }: Imp
   const { archives } = await fetchRetry(`${API}/${user}/games/archives`, { signal }).then(
     (r) => r.json() as Promise<{ archives: string[] }>,
   );
-  if (archives.length === 0) throw new ImportError('empty', "Ce joueur n'a encore aucune partie sur Chess.com.");
+  if (archives.length === 0) throw new ImportError('empty', t('This player has no games on Chess.com yet.'));
 
   // Deux jours de marge : les archives ne basculent pas à minuit UTC pile.
   const now = new Date(Date.now() - 2 * 86_400_000);

@@ -1,5 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { formatDateLong } from './format';
+import { decimal, month, t } from '../core/i18n';
+import { formatDateLong, formatDay } from './format';
 import { hostWidth, niceTicks } from './measure';
 
 export interface ChartPoint {
@@ -8,8 +9,6 @@ export interface ChartPoint {
 }
 
 const PAD = { top: 16, right: 52, bottom: 26, left: 44 };
-const MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
-const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
 
 /** Évolution d'un classement dans le temps. */
 @Component({
@@ -126,7 +125,7 @@ const DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
 export class LineChart {
   readonly points = input.required<readonly ChartPoint[]>();
   /** Ce que mesure la courbe, pour les lecteurs d'écran. */
-  readonly name = input('Classement');
+  readonly name = input(t('Rating'));
   readonly height = input(260);
   /** Montre la ligne de zéro et affiche les valeurs signées. */
   readonly signed = input(false);
@@ -173,14 +172,14 @@ export class LineChart {
     const p = this.points();
     if (!p.length) return '';
     const v = p.map((x) => x.value);
-    return `${this.name()} : de ${this.text(p[0].value)} (${formatDateLong(p[0].date)}) à ${this.text(v[v.length - 1])} (${formatDateLong(p[p.length - 1].date)}). Minimum ${this.text(Math.min(...v))}, maximum ${this.text(Math.max(...v))}.`;
+    return t('{name}: from {start} ({from}) to {end} ({to}). Lowest {min}, highest {max}.', { name: this.name(), start: this.text(p[0].value), from: formatDateLong(p[0].date), end: this.text(v[v.length - 1]), to: formatDateLong(p[p.length - 1].date), min: this.text(Math.min(...v)), max: this.text(Math.max(...v)) });
   });
 
   private readonly margin = computed(() => (this.signed() ? 0.5 : 10));
 
   protected text(v: number): string {
     if (!this.signed()) return String(Math.round(v));
-    const abs = Math.abs(v).toFixed(Math.abs(v) < 10 && v % 1 ? 1 : 0).replace('.', ',');
+    const abs = decimal(Math.abs(v), Math.abs(v) < 10 && v % 1 ? 1 : 0);
     return `${v > 0 ? '+' : v < 0 ? '−' : ''}${abs}`;
   }
 
@@ -208,13 +207,13 @@ export class LineChart {
 
 function timeTicks(t0: number, t1: number, count: number): { at: number; label: string }[] {
   const days = (t1 - t0) / 86_400_000;
-  if (days < 1) return [{ at: t0, label: DAY.format(t0) }];
+  if (days < 1) return [{ at: t0, label: formatDay(t0) }];
   const out: { at: number; label: string }[] = [];
   if (days <= 75) {
     const step = Math.max(1, Math.ceil(days / count));
     const d = new Date(t0);
     d.setHours(12, 0, 0, 0);
-    for (; d.getTime() <= t1; d.setDate(d.getDate() + step)) if (d.getTime() >= t0) out.push({ at: d.getTime(), label: DAY.format(d) });
+    for (; d.getTime() <= t1; d.setDate(d.getDate() + step)) if (d.getTime() >= t0) out.push({ at: d.getTime(), label: formatDay(d) });
     return out;
   }
   const months = days / 30.4;
@@ -224,7 +223,7 @@ function timeTicks(t0: number, t1: number, count: number): { at: number; label: 
   for (; ; k += step) {
     const d = new Date(Math.floor(k / 12), k % 12, 1);
     if (d.getTime() > t1) break;
-    out.push({ at: d.getTime(), label: k % 12 === 0 ? String(d.getFullYear()) : MONTH.format(d) });
+    out.push({ at: d.getTime(), label: k % 12 === 0 ? String(d.getFullYear()) : month(d.getMonth()) });
   }
   return out;
 }

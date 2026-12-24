@@ -1,8 +1,8 @@
 <div class="page">
   <div class="page-head">
     <div>
-      <h1>Labo</h1>
-      <p class="muted mt-1">Croisez n'importe quelle mesure avec n'importe quel critère.</p>
+      <h1>{{ t('Lab') }}</h1>
+      <p class="muted mt-1">{{ t('Cross any measure with any criterion.') }}</p>
     </div>
   </div>
   @if (library.games().length) {
@@ -12,7 +12,7 @@
   @if (!library.filtered().length) {
     <ca-no-games />
   } @else {
-    <section hlmCard class="ask" aria-label="Question">
+    <section hlmCard class="ask" [attr.aria-label]="t(t(t('Question')))">
       @for (f of fields(); track f.label) {
         <div class="field">
           <span aria-hidden="true">{{ f.label }}</span>
@@ -33,22 +33,22 @@
           </hlm-native-select>
         </div>
       }
-      <p class="small muted hint">{{ measure().help }}@if (hidden()) { {{ plural(hidden(), 'groupe trop petit est masqué', 'groupes trop petits sont masqués') }}.}</p>
-      <ul class="ideas" aria-label="Exemples de questions">
+      <p class="small muted hint">{{ t(measure().help) }}@if (hidden()) { {{ plural(hidden(), 'group is too small and hidden', 'groups are too small and hidden') }}.}</p>
+      <ul class="ideas" [attr.aria-label]="t('Example questions')">
         @for (i of ideas; track i.label) {
-          <li><button type="button" class="tag" (click)="ask(i)">{{ i.label }}</button></li>
+          <li><button type="button" class="tag" (click)="ask(i)">{{ t(i.label) }}</button></li>
         }
       </ul>
     </section>
 
-    <section hlmCard class="mt-4" aria-label="Résultats">
+    <section hlmCard class="mt-4" [attr.aria-label]="t('Results')">
       @if (!rows().length) {
-        <p class="py-6 text-center">Aucun groupe n'a assez de parties. Baissez le minimum.</p>
+        <p class="py-6 text-center">{{ t('No group has enough games. Lower the minimum.') }}</p>
       } @else if (columns().length) {
         <div hlmTableContainer>
           <table hlmTable class="border-separate border-spacing-1">
             <thead hlmTHead>
-              <tr><th hlmTh><span class="sr-only">Critère</span></th><th hlmTh class="text-right">Ensemble</th>
+              <tr><th hlmTh><span class="sr-only">{{ t('Criterion') }}</span></th><th hlmTh class="text-right">{{ t('Overall') }}</th>
                 @for (c of columns(); track c.key) {
                   <th hlmTh class="text-center">{{ c.label }}</th>
                 }
@@ -60,7 +60,7 @@
                   <th scope="row" class="py-1.5 pr-4 text-left font-semibold md:w-80">{{ r.slot.label }} <span class="num ml-1 font-normal text-muted-foreground">{{ r.count }}</span></th>
                   <td class="num px-3 text-right font-bold">{{ r.text }}</td>
                   @for (c of r.cells; track c.slot.key) {
-                    <td class="num h-10 min-w-20 rounded-md text-center font-semibold" [style.background]="c.color.bg" [style.color]="c.color.fg" [title]="plural(c.games.length, 'partie')">{{ c.text }}</td>
+                    <td class="num h-10 min-w-20 rounded-md text-center font-semibold" [style.background]="c.color.bg" [style.color]="c.color.fg" [title]="plural(c.games.length, 'game')">{{ c.text }}</td>
                   }
                 </tr>
               }
@@ -68,7 +68,7 @@
           </table>
         </div>
       } @else {
-        <ol data-testid="labo-rows">
+        <ol data-testid="lab-rows">
           @for (r of rows().slice(0, limit()); track r.slot.key) {
             <li class="border-b last:border-0">
               <button type="button" class="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 py-2.5 text-left rounded-md px-2 hover:bg-secondary md:grid-cols-[minmax(180px,300px)_84px_minmax(0,1fr)_auto]" (click)="toggle(r.slot.key)" [attr.aria-expanded]="opened() === r.slot.key">
@@ -81,12 +81,12 @@
                     <i class="block h-full rounded-r bg-(--series)" [style.width.%]="r.width"></i>
                   }
                 </span>
-                <span class="num hidden text-right text-sm text-muted-foreground md:block">{{ plural(r.count, 'partie') }}</span>
+                <span class="num hidden text-right text-sm text-muted-foreground md:block">{{ plural(r.count, 'game') }}</span>
               </button>
               @if (opened() === r.slot.key) {
                 <ul class="mb-3 grid gap-x-10 rounded-lg bg-secondary p-4 text-sm md:grid-cols-2">
                   @for (g of r.games.slice(0, 10); track g.id) {
-                    <li class="flex items-center gap-3 py-1"><ca-score [outcome]="g.outcome" /><i class="piece-dot" [class]="g.color"></i><a class="truncate" [routerLink]="['/analyse', g.id]">{{ g.opponent }}</a><span class="num ml-auto text-muted-foreground">{{ date(g.date) }}</span></li>
+                    <li class="flex items-center gap-3 py-1"><ca-score [outcome]="g.outcome" /><i class="piece-dot" [class]="g.color"></i><a class="truncate" [routerLink]="['/analysis', g.id]">{{ g.opponent }}</a><span class="num ml-auto text-muted-foreground">{{ date(g.date) }}</span></li>
                   }
                 </ul>
               }
@@ -95,7 +95,7 @@
         </ol>
       }
       @if (rows().length > limit()) {
-        <button hlmBtn variant="secondary" type="button" class="mt-4" (click)="limit.set(limit() + 50)">Voir la suite</button>
+        <button hlmBtn variant="secondary" type="button" class="mt-4" (click)="limit.set(limit() + 50)">{{ t('Show more rows') }}</button>
       }
     </section>
   }

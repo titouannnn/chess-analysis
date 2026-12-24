@@ -12,10 +12,10 @@ describe('évaluation', () => {
     expect(winPercent({ over: 'draw' })).toBe(50);
   });
 
-  it('affiche le score à la française', () => {
-    expect(formatEval({ cp: 134 })).toBe('+1,3');
-    expect(formatEval({ cp: -40 })).toBe('−0,4');
-    expect(formatEval({ cp: -2 })).toBe('0,0');
+  it('affiche le score', () => {
+    expect(formatEval({ cp: 134 })).toBe('+1.3');
+    expect(formatEval({ cp: -40 })).toBe('−0.4');
+    expect(formatEval({ cp: -2 })).toBe('0.0');
     expect(formatEval({ mate: -3 })).toBe('−M3');
     expect(formatEval({ over: 'black' })).toBe('0-1');
   });

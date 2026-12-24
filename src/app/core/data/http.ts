@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 export type ImportErrorCode = 'not-found' | 'rate-limit' | 'network' | 'server' | 'empty';
 
 export class ImportError extends Error {
@@ -13,7 +15,7 @@ const wait = (ms: number, signal?: AbortSignal): Promise<void> =>
   new Promise((resolve, reject) => {
     const abort = () => {
       clearTimeout(id);
-      reject(new DOMException('Annulé', 'AbortError'));
+      reject(new DOMException('Aborted', 'AbortError'));
     };
     const id = setTimeout(() => {
       signal?.removeEventListener('abort', abort);
@@ -33,19 +35,19 @@ export async function fetchRetry(url: string, init: RequestInit = {}, retries = 
       res = await fetch(url, init);
     } catch (e) {
       if (isAbort(e)) throw e;
-      if (last) throw new ImportError('network', 'Connexion impossible. Vérifiez votre réseau puis réessayez.');
+      if (last) throw new ImportError('network', t('Cannot connect. Check your network, then try again.'));
       await wait(baseDelay * 2 ** attempt, signal);
       continue;
     }
     if (res.ok) return res;
-    if (res.status === 404 || res.status === 410) throw new ImportError('not-found', 'Joueur introuvable.');
+    if (res.status === 404 || res.status === 410) throw new ImportError('not-found', t('Player not found.'));
     if (res.status === 429) {
-      if (last) throw new ImportError('rate-limit', 'La plateforme limite les demandes. Réessayez dans une minute.');
+      if (last) throw new ImportError('rate-limit', t('The platform is limiting requests. Try again in a minute.'));
       await wait(baseDelay * 4 * 2 ** attempt, signal);
       continue;
     }
     if (last || res.status < 500) {
-      throw new ImportError('server', `La plateforme a répondu par une erreur (${res.status}). Réessayez plus tard.`);
+      throw new ImportError('server', t('The platform answered with an error ({status}). Try again later.', { status: res.status }));
     }
     await wait(baseDelay * 2 ** attempt, signal);
   }

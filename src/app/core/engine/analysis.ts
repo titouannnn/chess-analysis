@@ -1,3 +1,4 @@
+import { decimal, labels } from '../i18n';
 import type { Color } from '../models';
 
 /** Évaluation d'une position, toujours du point de vue des Blancs. */
@@ -34,13 +35,13 @@ export interface GameAnalysis {
 }
 
 export const MOVE_CLASSES: Record<MoveClass, { label: string; plural: string; glyph: string }> = {
-  book: { label: 'Théorie', plural: 'Théorie', glyph: '' },
-  best: { label: 'Meilleur coup', plural: 'Meilleurs coups', glyph: '' },
-  excellent: { label: 'Excellent', plural: 'Excellents', glyph: '' },
-  good: { label: 'Bon', plural: 'Bons', glyph: '' },
-  inaccuracy: { label: 'Imprécision', plural: 'Imprécisions', glyph: '?!' },
-  mistake: { label: 'Erreur', plural: 'Erreurs', glyph: '?' },
-  blunder: { label: 'Gaffe', plural: 'Gaffes', glyph: '??' },
+  book: Object.assign(labels({ label: 'Book', plural: 'Book' }), { glyph: '' }),
+  best: Object.assign(labels({ label: 'Best move', plural: 'Best moves' }), { glyph: '' }),
+  excellent: Object.assign(labels({ label: 'Excellent', plural: 'Excellent moves' }), { glyph: '' }),
+  good: Object.assign(labels({ label: 'Good', plural: 'Good moves' }), { glyph: '' }),
+  inaccuracy: Object.assign(labels({ label: 'Inaccuracy', plural: 'Inaccuracies' }), { glyph: '?!' }),
+  mistake: Object.assign(labels({ label: 'Mistake', plural: 'Mistakes' }), { glyph: '?' }),
+  blunder: Object.assign(labels({ label: 'Blunder', plural: 'Blunders' }), { glyph: '??' }),
 };
 
 export type Score = Pick<Evaluation, 'cp' | 'mate' | 'over'>;
@@ -137,12 +138,12 @@ export function formatEval(e: Score | null | undefined): string {
   if (e.over) return e.over === 'white' ? '1-0' : e.over === 'black' ? '0-1' : '½-½';
   if (e.mate !== undefined) return `${e.mate < 0 ? '−' : ''}M${Math.abs(e.mate)}`;
   const v = (e.cp ?? 0) / 100;
-  const abs = Math.abs(v).toFixed(1).replace('.', ',');
-  return abs === '0,0' ? '0,0' : `${v > 0 ? '+' : '−'}${abs}`;
+  const abs = Math.abs(v).toFixed(1);
+  return abs === '0.0' ? decimal(0) : `${v > 0 ? '+' : '−'}${decimal(Math.abs(v))}`;
 }
 
 export type Phase = 'opening' | 'middlegame' | 'endgame';
-export const PHASE_LABELS: Record<Phase, string> = { opening: 'Ouverture', middlegame: 'Milieu de partie', endgame: 'Finale' };
+export const PHASE_LABELS: Record<Phase, string> = labels({ opening: 'Opening', middlegame: 'Middlegame', endgame: 'Endgame' });
 
 /** Phase d'après le matériel restant (hors pions et rois), sinon d'après l'avancée de la partie. */
 export function phaseOf(fen: string, ply: number): Phase {

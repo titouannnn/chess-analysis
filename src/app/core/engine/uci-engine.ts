@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Color } from '../models';
 import type { Evaluation } from './analysis';
 
@@ -46,9 +47,9 @@ export class UciEngine {
       if (typeof e.data === 'string') this.onLine?.(e.data);
     };
     this.ready = new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new EngineError('Le moteur ne répond pas.')), 30_000);
+      const timer = setTimeout(() => reject(new EngineError(t('The engine is not responding.'))), 30_000);
       this.worker.onerror = () => {
-        const err = new EngineError("Le moteur d'analyse n'a pas pu démarrer.");
+        const err = new EngineError(t('The analysis engine could not start.'));
         clearTimeout(timer);
         reject(err);
         this.dead?.(err);
@@ -88,7 +89,7 @@ export class UciEngine {
   }
 
   dispose(): void {
-    this.dead?.(new EngineError('Moteur arrêté.'));
+    this.dead?.(new EngineError(t('Engine stopped.')));
     this.worker.terminate();
   }
 

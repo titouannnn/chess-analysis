@@ -48,8 +48,8 @@ describe('Lichess', () => {
 
   it('nomme l’ordinateur et les anonymes', () => {
     const vs = (black: LichessGame['players']['black']) => fromLichess(li({ players: { white: li().players.white, black } }), 'alice', 'p', book)?.opponent;
-    expect(vs({ aiLevel: 3 })).toBe('Stockfish niveau 3');
-    expect(vs({})).toBe('Anonyme');
+    expect(vs({ aiLevel: 3 })).toBe('Stockfish level 3');
+    expect(vs({})).toBe('Anonymous');
   });
 
   it('recompose les lignes coupées entre deux paquets', async () => {

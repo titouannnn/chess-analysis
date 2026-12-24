@@ -1,3 +1,5 @@
+import { option, t } from '../../core/i18n';
+import { OUTCOME_LETTERS } from '../../ui/score-mark';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,7 +8,7 @@ import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-import { openingFr } from '../../core/chess/openings';
+import { openingName } from '../../core/chess/openings';
 import { ANALYSIS_LEVELS, AnalysisService } from '../../core/engine/analysis.service';
 import { LibraryStore } from '../../core/library.store';
 import { Game, OUTCOME_LABELS, Outcome, TERMINATION_LABELS, TIME_CLASS_LABELS } from '../../core/models';
@@ -29,6 +31,7 @@ const strip = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]
   styleUrl: './games.css',
 })
 export class Games {
+  protected readonly t = t;
   protected readonly library = inject(LibraryStore);
   protected readonly analysis = inject(AnalysisService);
   private readonly settings = inject(SettingsStore);
@@ -41,7 +44,7 @@ export class Games {
     const analyses = this.analysis.analyses();
     return this.library.filtered().map((game) => ({
       game,
-      opening: openingFr(game.opening),
+      opening: openingName(game.opening),
       moves: moveCount(game),
       // Notre analyse d'abord, sinon celle de la plateforme.
       accuracy: analyses.get(game.moves)?.accuracy[game.color] ?? game.accuracy ?? null,
@@ -73,19 +76,20 @@ export class Games {
 
   protected readonly toAnalyse = computed(() => this.matching().filter((r) => !r.analysed).slice(0, BATCH).map((r) => r.game));
   protected readonly outcomes: { value: Outcome | 'all'; label: string }[] = [
-    { value: 'all', label: 'Tous les résultats' },
-    { value: 'win', label: 'Victoires' },
-    { value: 'loss', label: 'Défaites' },
-    { value: 'draw', label: 'Nulles' },
+    option('all' as const, 'All results'),
+    option('win' as const, 'Wins'),
+    option('loss' as const, 'Losses'),
+    option('draw' as const, 'Draws'),
   ];
 
+  protected readonly letters = OUTCOME_LETTERS;
   protected readonly plural = plural;
   protected readonly number = formatNumber;
   protected readonly percent = formatPercent;
   protected readonly date = formatDate;
   protected readonly timeControl = (g: Game): string => `${TIME_CLASS_LABELS[g.timeClass]} ${formatTimeControl(g.timeControl)}`;
   protected readonly result = (g: Game): string => `${OUTCOME_LABELS[g.outcome]}, ${TERMINATION_LABELS[g.termination].toLowerCase()}`;
-  protected readonly levelHint = computed(() => ANALYSIS_LEVELS[this.settings.level()].hint.toLowerCase());
+  protected readonly levelDepth = computed(() => ANALYSIS_LEVELS[this.settings.level()].depth);
 
   protected sortBy(key: SortKey): void {
     this.sort.update((s) => ({ key, asc: s.key === key ? !s.asc : false }));

@@ -1,3 +1,4 @@
+import { hour, lang, month, t, weekday } from '../i18n';
 import { openingFamily } from '../chess/openings';
 import type { Color, Game, Outcome, Termination, TimeClass } from '../models';
 
@@ -113,8 +114,6 @@ export interface Bucket extends Tally {
   title: string;
 }
 
-const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-
 const WEEK = 7 * 86_400_000;
 
 /** Lundi de la semaine, à midi pour ignorer les changements d'heure. */
@@ -136,18 +135,18 @@ function weekly(games: readonly Game[]): Bucket[] {
   const first = mondayOf(games[games.length - 1].date);
   const out: Bucket[] = [];
   for (const d = new Date(first); d.getTime() <= mondayOf(games[0].date); d.setDate(d.getDate() + 7)) {
-    const label = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
-    out.push({ key: `s${out.length}`, label, title: `Semaine du ${label}`, ...(byWeek.get(Math.round(d.getTime() / WEEK)) ?? emptyTally()) });
+    const label = lang() === 'fr' ? `${d.getDate()} ${month(d.getMonth())}` : `${month(d.getMonth())} ${d.getDate()}`;
+    out.push({ key: `s${out.length}`, label, title: t('Week of {date}', { date: label }), ...(byWeek.get(Math.round(d.getTime() / WEEK)) ?? emptyTally()) });
   }
   return out;
 }
 
 /** Activité par semaine sur une courte période, par mois au-delà. `games` est trié du plus récent au plus ancien. */
-export function activity(games: readonly Game[]): { unit: 'semaine' | 'mois'; buckets: Bucket[]; partial: boolean } {
+export function activity(games: readonly Game[]): { unit: 'week' | 'month'; buckets: Bucket[]; partial: boolean } {
   const span = games.length ? games[0].date - games[games.length - 1].date : 0;
-  if (games.length && span < 130 * 86_400_000) return { unit: 'semaine', buckets: weekly(games), partial: false };
+  if (games.length && span < 130 * 86_400_000) return { unit: 'week', buckets: weekly(games), partial: false };
   const buckets = monthly(games);
-  return { unit: 'mois', buckets, partial: buckets.reduce((n, b) => n + b.total, 0) < games.length };
+  return { unit: 'month', buckets, partial: buckets.reduce((n, b) => n + b.total, 0) < games.length };
 }
 
 /** Parties par mois, mois vides compris, sur les `max` derniers mois de la période. */
@@ -167,14 +166,12 @@ export function monthly(games: readonly Game[], max = 24): Bucket[] {
   const out: Bucket[] = [];
   for (let k = first; k <= last; k++) {
     const year = Math.floor(k / 12);
-    const month = MONTHS[k % 12];
-    out.push({ key: String(k), label: month, title: `${month} ${year}`, ...(byMonth.get(k) ?? emptyTally()) });
+    const name = month(k % 12);
+    out.push({ key: String(k), label: name, title: `${name} ${year}`, ...(byMonth.get(k) ?? emptyTally()) });
   }
   return out;
 }
 
-export const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-const WEEKDAYS_LONG = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 /** Tranches de 3 h, de 0 h à 24 h. */
 export const SLOTS = [0, 3, 6, 9, 12, 15, 18, 21];
 
@@ -185,8 +182,8 @@ export interface HeatCell extends Tally {
 }
 
 export function weekHeatmap(games: readonly Game[]): HeatCell[] {
-  const cells: HeatCell[] = WEEKDAYS_LONG.flatMap((name, day) =>
-    SLOTS.map((h, slot) => ({ day, slot, title: `${name}, ${h} h – ${h + 3} h`, ...emptyTally() })),
+  const cells: HeatCell[] = Array.from({ length: 7 }, (_, day) => weekday(day)).flatMap((name, day) =>
+    SLOTS.map((h, slot) => ({ day, slot, title: `${name}, ${hour(h)} – ${hour(h + 3)}`, ...emptyTally() })),
   );
   for (const g of games) {
     const d = new Date(g.date);
@@ -201,26 +198,6 @@ export function terminations(games: readonly Game[], outcome: Outcome): { reason
   const count = new Map<Termination, number>();
   for (const g of games) if (g.outcome === outcome) count.set(g.termination, (count.get(g.termination) ?? 0) + 1);
   return [...count].map(([reason, n]) => ({ reason, count: n })).sort((a, b) => b.count - a.count);
-}
-
-/* ---------- Adversaires ---------- */
-
-const DIFFS: [string, string, (d: number) => boolean][] = [
-  ['+100', 'Plus fort de 100 points ou plus', (d) => d >= 100],
-  ['+25 à +99', 'Un peu plus fort', (d) => d >= 25 && d < 100],
-  ['±24', 'De même niveau', (d) => d > -25 && d < 25],
-  ['−25 à −99', 'Un peu moins fort', (d) => d <= -25 && d > -100],
-  ['−100', 'Moins fort de 100 points ou plus', (d) => d <= -100],
-];
-
-export function byOpponentStrength(games: readonly Game[]): Bucket[] {
-  const out = DIFFS.map(([label, title]) => ({ key: label, label, title, ...emptyTally() }));
-  for (const g of games) {
-    if (g.gap === undefined) continue;
-    const i = DIFFS.findIndex(([, , test]) => test(g.gap!));
-    if (i >= 0) addTo(out[i], g.outcome);
-  }
-  return out;
 }
 
 /* ---------- Séries ---------- */
@@ -337,10 +314,10 @@ export interface Insight {
   weight: number;
 }
 
-const pct = (n: number): string => `${Math.round(n)}\u202f%`;
+const pct = (n: number): string => (lang() === 'fr' ? `${Math.round(n)}\u202f%` : `${Math.round(n)}%`);
 /** « 62 % des points sur 40 parties, contre 51 % attendus face à ces adversaires. » */
-const versus = (score: number, delta: number, n: number, when = ''): string =>
-  `${pct(score)} des points${when} sur ${n} parties, contre ${pct(score - delta)} attendus face à ces adversaires.`;
+const versus = (score: number, delta: number, n: number, text = '{score} of points over {n} games, against {expected} expected facing these opponents.'): string =>
+  t(text, { score: pct(score), n, expected: pct(score - delta) });
 
 /**
  * Constats tirés des parties filtrées. Chacun compare le score réel au score attendu
@@ -364,37 +341,37 @@ export function insights(games: readonly Game[], translate: (name: string) => st
   };
 
   for (const color of ['white', 'black'] as const) {
-    const side = color === 'white' ? 'les Blancs' : 'les Noirs';
+    const white = color === 'white';
     const mine = games.filter((g) => g.color === color);
     for (const [family, list] of groupBy(mine, (g) => openingFamily(g.opening))) {
       if (family === 'Unknown') continue;
       consider(list, 15, (good, delta, score) => ({
-        title: `${translate(family)} avec ${side}`,
+        title: t(white ? '{opening} as White' : '{opening} as Black', { opening: translate(family) }),
         detail: versus(score, delta, list.length),
         opening: { name: family, color },
       }));
     }
     consider(mine, 40, (good, delta, score) => ({
-      title: `Vous êtes ${good ? 'à l’aise' : 'en difficulté'} avec ${side}`,
+      title: good ? t(white ? 'You do well as White' : 'You do well as Black') : t(white ? 'You struggle as White' : 'You struggle as Black'),
       detail: versus(score, delta, mine.length),
     }));
   }
 
   consider(afterLoss(games), 25, (good, delta, score) => ({
-    title: good ? 'Vous rebondissez après une défaite' : 'Attention aux revanches à chaud',
-    detail: versus(score, delta, afterLoss(games).length, " dans l'heure suivante"),
+    title: good ? t('You bounce back after a loss') : t('Beware of hot-headed rematches'),
+    detail: versus(score, delta, afterLoss(games).length, '{score} of points within the hour over {n} games, against {expected} expected facing these opponents.'),
   }));
 
   const slots: [string, (h: number) => boolean][] = [
-    ['le matin (6 h – 12 h)', (h) => h >= 6 && h < 12],
-    ["l'après-midi (12 h – 18 h)", (h) => h >= 12 && h < 18],
-    ['le soir (18 h – 24 h)', (h) => h >= 18],
-    ['la nuit (0 h – 6 h)', (h) => h < 6],
+    ['in the morning (6 am – 12 pm)', (h) => h >= 6 && h < 12],
+    ['in the afternoon (12 pm – 6 pm)', (h) => h >= 12 && h < 18],
+    ['in the evening (6 pm – 12 am)', (h) => h >= 18],
+    ['at night (12 am – 6 am)', (h) => h < 6],
   ];
   for (const [label, test] of slots) {
     const list = games.filter((g) => test(new Date(g.date).getHours()));
     consider(list, 25, (good, delta, score) => ({
-      title: `Vous jouez ${good ? 'mieux' : 'moins bien'} ${label}`,
+      title: t(good ? 'You play better {when}' : 'You play worse {when}', { when: t(label) }),
       detail: versus(score, delta, list.length),
     }));
   }
@@ -405,8 +382,8 @@ export function insights(games: readonly Game[], translate: (name: string) => st
     out.push({
       tone: 'bad',
       weight: (flagged / losses.length) * 6,
-      title: 'La pendule vous coûte des points',
-      detail: `${pct((flagged / losses.length) * 100)} de vos défaites viennent du temps. Essayez une cadence avec incrément.`,
+      title: t('The clock costs you points'),
+      detail: t('{share} of your losses are on time. Try a time control with increment.', { share: pct((flagged / losses.length) * 100) }),
     });
   }
   return out.sort((a, b) => b.weight - a.weight);

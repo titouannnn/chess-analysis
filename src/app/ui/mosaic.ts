@@ -1,10 +1,11 @@
 import { Component, ElementRef, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { OUTCOME_LABELS } from '../core/models';
+import { t } from '../core/i18n';
 import type { Game } from '../core/models';
 import { SettingsStore } from '../core/settings.store';
-import { formatDate } from './format';
+import { formatDate, plural } from './format';
 import { hostWidth } from './measure';
 
-const OUTCOME = { win: 'Victoire', draw: 'Nulle', loss: 'Défaite' };
 
 /**
  * Toutes les parties, une case chacune, de la plus ancienne à la plus récente (colonne par colonne).
@@ -19,7 +20,7 @@ const OUTCOME = { win: 'Victoire', draw: 'Nulle', loss: 'Défaite' };
       class="block w-full cursor-pointer"
       [style.height.px]="layout().height"
       role="img"
-      [attr.aria-label]="games().length + ' parties, une case par partie. La liste complète est dans la page Parties.'"
+      [attr.aria-label]="t('{games}, one square per game. The full list is on the Games page.', { games: plural(games().length, 'game') })"
       (pointermove)="hover.set(at($event))"
       (pointerleave)="hover.set(null)"
       (click)="open($event)"
@@ -32,6 +33,8 @@ const OUTCOME = { win: 'Victoire', draw: 'Nulle', loss: 'Défaite' };
   `,
 })
 export class Mosaic {
+  protected readonly plural = plural;
+  protected readonly t = t;
   /** De la plus récente à la plus ancienne. */
   readonly games = input.required<readonly Game[]>();
   readonly maxHeight = input(168);
@@ -62,7 +65,7 @@ export class Mosaic {
     if (!g || i === null) return null;
     const { cell, rows } = this.layout();
     const x = Math.floor(i / rows) * cell + cell / 2;
-    return { x: Math.max(120, Math.min(this.width() - 120, x)), y: (i % rows) * cell - 6, title: OUTCOME[g.outcome], text: `contre ${g.opponent}, ${formatDate(g.date)}` };
+    return { x: Math.max(120, Math.min(this.width() - 120, x)), y: (i % rows) * cell - 6, title: OUTCOME_LABELS[g.outcome], text: t('against {opponent}, {date}', { opponent: g.opponent, date: formatDate(g.date) }) };
   });
 
   constructor() {

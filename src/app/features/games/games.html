@@ -1,15 +1,15 @@
 <div class="page">
   <div class="page-head">
-    <h1>Parties</h1>
+    <h1>{{ t('Games') }}</h1>
     @if (library.games().length) {
-      <button type="button" hlmBtn variant="secondary" (click)="analyseBatch()" [disabled]="analysis.batchRunning() || !toAnalyse().length" [title]="'Analyse Stockfish, ' + levelHint()">
+      <button type="button" hlmBtn variant="secondary" (click)="analyseBatch()" [disabled]="analysis.batchRunning() || !toAnalyse().length" [title]="t('Stockfish analysis, depth {depth}', { depth: levelDepth() })">
         <ca-icon name="cpu" [size]="18" />
         @if (analysis.batch(); as b) {
-          Analyse {{ b.done }}/{{ b.total }}
+          {{ t('Analysis') }} {{ b.done }}/{{ b.total }}
         } @else if (toAnalyse().length) {
-          Analyser {{ toAnalyse().length > 1 ? 'les ' + toAnalyse().length + ' premières' : 'la partie' }}
+          {{ toAnalyse().length > 1 ? t('Analyze the first {n}', { n: toAnalyse().length }) : t('Analyze the game') }}
         } @else {
-          Tout est analysé
+          {{ t('Everything is analyzed') }}
         }
       </button>
     }
@@ -24,16 +24,16 @@
   } @else {
     <div class="tools">
       <label class="search">
-        <span class="sr-only">Rechercher</span>
+        <span class="sr-only">{{ t('Search') }}</span>
         <ca-icon name="search" [size]="18" />
-        <input hlmInput type="search" placeholder="Adversaire, ouverture ou code ECO" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+        <input hlmInput type="search" [placeholder]="t('Opponent, opening or ECO code')" [ngModel]="query()" (ngModelChange)="query.set($event)" />
       </label>
-      <hlm-native-select aria-label="Résultat" [value]="outcome()" (valueChange)="outcome.set($any($event))">
+      <hlm-native-select [aria-label]="t('Result')" [value]="outcome()" (valueChange)="outcome.set($any($event))">
           @for (o of outcomes; track o.value) {
             <option [value]="o.value">{{ o.label }}</option>
           }
         </hlm-native-select>
-      <p class="muted" aria-live="polite" data-testid="matching">{{ plural(matching().length, 'partie') }}</p>
+      <p class="muted" aria-live="polite" data-testid="matching">{{ plural(matching().length, 'game') }}</p>
     </div>
 
     @if (matching().length) {
@@ -41,13 +41,13 @@
         <table hlmTable>
           <thead hlmTHead>
             <tr hlmTr>
-              <th hlmTh><span class="sr-only">Résultat</span></th>
-              <th hlmTh [attr.aria-sort]="ariaSort('opponent')"><button type="button" class="sort" (click)="sortBy('opponent')">Adversaire</button></th>
-              <th hlmTh class="c-opening">Ouverture</th>
-              <th hlmTh class="c-tc">Cadence</th>
-              <th hlmTh class="right c-moves" [attr.aria-sort]="ariaSort('moves')"><button type="button" class="sort" (click)="sortBy('moves')">Coups</button></th>
-              <th hlmTh class="right" [attr.aria-sort]="ariaSort('accuracy')"><button type="button" class="sort" (click)="sortBy('accuracy')">Précision</button></th>
-              <th hlmTh class="right" [attr.aria-sort]="ariaSort('date')"><button type="button" class="sort" (click)="sortBy('date')">Date</button></th>
+              <th hlmTh><span class="sr-only">{{ t('Result') }}</span></th>
+              <th hlmTh [attr.aria-sort]="ariaSort('opponent')"><button type="button" class="sort" (click)="sortBy('opponent')">{{ t('Opponent') }}</button></th>
+              <th hlmTh class="c-opening">{{ t('Opening') }}</th>
+              <th hlmTh class="c-tc">{{ t('Time control') }}</th>
+              <th hlmTh class="right c-moves" [attr.aria-sort]="ariaSort('moves')"><button type="button" class="sort" (click)="sortBy('moves')">{{ t('Moves') }}</button></th>
+              <th hlmTh class="right" [attr.aria-sort]="ariaSort('accuracy')"><button type="button" class="sort" (click)="sortBy('accuracy')">{{ t('Accuracy') }}</button></th>
+              <th hlmTh class="right" [attr.aria-sort]="ariaSort('date')"><button type="button" class="sort" (click)="sortBy('date')">{{ t(t(t('Date'))) }}</button></th>
             </tr>
           </thead>
           <tbody hlmTBody>
@@ -55,12 +55,12 @@
               <tr hlmTr>
                 <td hlmTd>
                   <span class="res">
-                    <span class="outcome" [class]="'outcome-' + r.game.outcome" [title]="result(r.game)">{{ r.game.outcome === 'win' ? 'V' : r.game.outcome === 'loss' ? 'D' : 'N' }}</span>
-                    <span class="piece-dot" [class]="r.game.color" [title]="r.game.color === 'white' ? 'Avec les Blancs' : 'Avec les Noirs'"></span>
+                    <span class="outcome" [class]="'outcome-' + r.game.outcome" [title]="result(r.game)">{{ letters[r.game.outcome] }}</span>
+                    <span class="piece-dot" [class]="r.game.color" [title]="r.game.color === 'white' ? t('As White') : t('As Black')"></span>
                   </span>
                 </td>
                 <td hlmTd class="opp">
-                  <a [routerLink]="['/analyse', r.game.id]">{{ r.game.opponent }}</a>
+                  <a [routerLink]="['/analysis', r.game.id]">{{ r.game.opponent }}</a>
                   <span class="muted num">{{ r.game.opponentRating || '' }}</span>
                 </td>
                 <td hlmTd class="c-opening muted"><span>{{ r.opening }}</span></td>
@@ -68,7 +68,7 @@
                 <td hlmTd class="right num c-moves">{{ r.moves }}</td>
                 <td hlmTd class="right num">
                   @if (r.accuracy !== null) {
-                    <span [class.own]="r.analysed" [title]="r.analysed ? 'Analysée ici' : 'Précision fournie par la plateforme'">{{ percent(r.accuracy) }}</span>
+                    <span [class.own]="r.analysed" [title]="r.analysed ? t('Analyzed here') : t('Accuracy given by the platform')">{{ percent(r.accuracy) }}</span>
                   } @else {
                     <span class="muted">–</span>
                   }
@@ -79,13 +79,13 @@
           </tbody>
         </table>
         @if (matching().length > limit()) {
-          <button type="button" hlmBtn variant="secondary" class="more" (click)="more()">Afficher plus</button>
+          <button type="button" hlmBtn variant="secondary" class="more" (click)="more()">{{ t('Show more') }}</button>
         }
       </div>
     } @else {
       <div class="empty">
-        <strong>Aucune partie ne correspond</strong>
-        <button type="button" hlmBtn variant="secondary" (click)="query.set(''); outcome.set('all')">Effacer la recherche</button>
+        <strong>{{ t('No matching games') }}</strong>
+        <button type="button" hlmBtn variant="secondary" (click)="query.set(''); outcome.set('all')">{{ t('Clear search') }}</button>
       </div>
     }
   }

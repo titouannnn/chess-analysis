@@ -2,24 +2,25 @@
   <header>
     <ca-logo [size]="42" />
     <span>Chess Analysis</span>
+    <ca-segmented class="ml-auto" [label]="t('Language')" [options]="languages" [value]="settings.lang()" (valueChange)="settings.setLang($event)" />
   </header>
 
   <section class="intro">
-    <h1>Voyez ce que vos parties disent de votre jeu</h1>
+    <h1>{{ t('See what your games say about your chess') }}</h1>
     <p class="lead">
-      Importez vos parties Chess.com ou Lichess : vos ouvertures qui marchent, vos erreurs qui reviennent, et les exercices pour les corriger.
+      {{ t('Import your Chess.com or Lichess games: the openings that work for you, the mistakes that keep coming back, and the exercises to fix them.') }}
     </p>
 
     <form (ngSubmit)="submit()" novalidate>
-      <ca-segmented label="Site d'échecs" [options]="platforms" [(value)]="platform" />
+      <ca-segmented [label]="t('Chess site')" [options]="platforms" [(value)]="platform" />
       <div class="row">
-        <label class="sr-only" for="pseudo">Pseudo</label>
+        <label class="sr-only" for="pseudo">{{ t('Username') }}</label>
         <input
           id="pseudo"
           name="pseudo"
           hlmInput
           type="text"
-          placeholder="Votre pseudo"
+          [placeholder]="t('Your username')"
           autocomplete="username"
           autocapitalize="none"
           spellcheck="false"
@@ -30,23 +31,23 @@
           aria-describedby="erreur"
         />
         @if (loading()) {
-          <button type="button" hlmBtn variant="secondary" (click)="cancel()">Annuler</button>
+          <button type="button" hlmBtn variant="secondary" (click)="cancel()">{{ t('Cancel') }}</button>
         } @else {
-          <button type="submit" hlmBtn>Analyser mes parties</button>
+          <button type="submit" hlmBtn>{{ t('Analyze my games') }}</button>
         }
       </div>
       <p id="erreur" class="error" role="alert">{{ error() }}</p>
       @if (loading()) {
         <div class="loading" role="status">
           <div class="progress" [class.indeterminate]="!library.sync()?.progress"><i [style.width.%]="library.sync()?.progress ? library.sync()!.progress! * 100 : null"></i></div>
-          <span class="small muted">{{ library.sync()?.received ? plural(library.sync()!.received, 'partie reçue', 'parties reçues') : 'Recherche du joueur…' }}</span>
+          <span class="small muted">{{ library.sync()?.received ? plural(library.sync()!.received, 'game received', 'games received') : t('Looking for the player…') }}</span>
         </div>
       }
     </form>
 
     @if (library.profiles().length) {
       <div class="recent">
-        <h2>Reprendre</h2>
+        <h2>{{ t('Pick up where you left off') }}</h2>
         <ul>
           @for (p of library.profiles(); track p.key) {
             <li>
@@ -58,10 +59,10 @@
                 }
                 <span>
                   <strong>{{ p.username }}</strong>
-                  <span class="small muted">{{ p.platform === 'lichess' ? 'Lichess' : 'Chess.com' }}, {{ plural(p.gameCount, 'partie') }}</span>
+                  <span class="small muted">{{ p.platform === 'lichess' ? 'Lichess' : 'Chess.com' }}, {{ plural(p.gameCount, 'game') }}</span>
                 </span>
               </button>
-              <button type="button" hlmBtn variant="ghost" size="icon" [attr.aria-label]="'Retirer ' + p.username + ' de cet appareil'" title="Retirer de cet appareil" (click)="library.remove(p)">
+              <button type="button" hlmBtn variant="ghost" size="icon" [attr.aria-label]="t('Remove {name} from this device', { name: p.username })" [title]="t('Remove from this device')" (click)="library.remove(p)">
                 <ca-icon name="x" [size]="16" />
               </button>
             </li>
@@ -71,11 +72,11 @@
     }
 
     <p class="other">
-      <button type="button" class="link" (click)="openDemo()" [disabled]="loading()">Essayer avec un joueur de démonstration</button>
-      <a routerLink="/analyse">Analyser un PGN</a>
-      <a routerLink="/puzzles">Résoudre des puzzles</a>
+      <button type="button" class="link" (click)="openDemo()" [disabled]="loading()">{{ t('Try it with a demo player') }}</button>
+      <a routerLink="/analysis">{{ t('Analyze a PGN') }}</a>
+      <a routerLink="/puzzles">{{ t('Solve puzzles') }}</a>
     </p>
-    <p class="small privacy">Aucun compte à créer. Vos parties sont enregistrées dans ce navigateur et l'analyse tourne sur votre appareil.</p>
+    <p class="small privacy">{{ t('No account needed. Your games are stored in this browser and the analysis runs on your device.') }}</p>
   </section>
 
   <figure>
@@ -84,6 +85,6 @@
       <ca-board [fen]="fen()" [lastMove]="last()" />
     </div>
     <ca-eval-graph [evals]="evals" [sans]="sans()" [ply]="ply()" [height]="72" (select)="goTo($event)" />
-    <figcaption class="small muted">Morphy contre le duc de Brunswick et le comte Isouard, Opéra de Paris, 1858</figcaption>
+    <figcaption class="small muted">{{ t('Morphy vs. the Duke of Brunswick and Count Isouard, Paris Opera, 1858') }}</figcaption>
   </figure>
 </div>

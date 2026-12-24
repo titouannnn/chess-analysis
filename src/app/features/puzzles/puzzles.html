@@ -1,39 +1,39 @@
 <div class="layout">
-  <section class="board-side" aria-label="Échiquier">
+  <section class="board-side" [attr.aria-label]="t('Board')">
     <ca-board [fen]="fen()" [lastMove]="last()" [orientation]="color()" [movable]="movable()" [arrows]="arrows()" (played)="onPlay($event)" />
   </section>
 
   <section class="panel">
     <div class="head">
-      <h1>Puzzles</h1>
-      <ca-segmented label="Source des exercices" [options]="modes()" [(value)]="mode" />
+      <h1>{{ t(t(t('Puzzles'))) }}</h1>
+      <ca-segmented [label]="t('Exercise source')" [options]="modes()" [(value)]="mode" />
     </div>
 
     @if (puzzle()) {
       <div hlmCard class="task" [class.good]="status() === 'solved'" [class.bad]="status() === 'wrong'" aria-live="polite">
         @switch (status()) {
           @case ('solved') {
-            <h2><ca-icon name="check" />Résolu{{ solvedMove() ? '\u00a0: ' + settings.san(solvedMove()) : '' }}</h2>
+            <h2><ca-icon name="check" />{{ solvedMove() ? t('Solved: {move}', { move: settings.san(solvedMove()) }) : t('Solved!') }}</h2>
           }
           @case ('wrong') {
-            <h2><ca-icon name="x" />{{ settings.san(solvedMove()) }} n'est pas le bon coup</h2>
+            <h2><ca-icon name="x" />{{ t('{move} is not the right move', { move: settings.san(solvedMove()) }) }}</h2>
           }
           @case ('shown') {
-            <h2>La solution commence par {{ settings.san(solvedMove()) }}</h2>
+            <h2>{{ t('The solution starts with {move}', { move: settings.san(solvedMove()) }) }}</h2>
           }
           @case ('checking') {
-            <h2>Stockfish vérifie votre coup…</h2>
+            <h2>{{ t('Stockfish is checking your move…') }}</h2>
           }
           @default {
-            <h2><span class="piece-dot" [class]="color()"></span>Aux {{ color() === 'white' ? 'Blancs' : 'Noirs' }} de jouer</h2>
+            <h2><span class="piece-dot" [class]="color()"></span>{{ color() === 'white' ? t('White to play') : t('Black to play') }}</h2>
           }
         }
         @if (source(); as s) {
           <p class="muted">
-            Partie contre <a [routerLink]="['/analyse', s.game.id]">{{ s.game.opponent }}</a>, {{ date(s.game.date) }}. Trouvez mieux que ce que vous avez joué.
+            {{ t('Game against') }} <a [routerLink]="['/analysis', s.game.id]">{{ s.game.opponent }}</a>, {{ date(s.game.date) }}. {{ t('Find something better than what you played.') }}
           </p>
         } @else if (status() === 'solved' || status() === 'shown') {
-          <p class="muted">Niveau {{ puzzle()!.rating }}{{ openingName() ? ', ' + openingName() : '' }}</p>
+          <p class="muted">{{ t('Rated {rating}', { rating: puzzle()!.rating }) }}{{ openingName() ? ', ' + openingName() : '' }}</p>
           <div class="tags">
             @for (t of themeTags(); track t) {
               <span class="tag">{{ t }}</span>
@@ -42,39 +42,39 @@
         }
         <div class="actions">
           @if (status() === 'solved' || status() === 'shown') {
-            <button type="button" hlmBtn (click)="next()">Suivant</button>
+            <button type="button" hlmBtn (click)="next()">{{ t('Next') }}</button>
             @if (!source()) {
-              <a hlmBtn variant="secondary" [href]="'https://lichess.org/training/' + puzzle()!.id" target="_blank" rel="noopener">Voir sur Lichess<ca-icon name="external" [size]="16" /></a>
+              <a hlmBtn variant="secondary" [href]="'https://lichess.org/training/' + puzzle()!.id" target="_blank" rel="noopener">{{ t('View on Lichess') }}<ca-icon name="external" [size]="16" /></a>
             }
           } @else {
-            <button type="button" hlmBtn variant="secondary" (click)="askHint()" [disabled]="hint() || status() !== 'play'"><ca-icon name="bulb" [size]="18" />Indice</button>
-            <button type="button" hlmBtn variant="secondary" (click)="solution()" [disabled]="status() === 'checking' || status() === 'intro'">Solution</button>
-            <button type="button" hlmBtn variant="ghost" (click)="next()">Passer</button>
+            <button type="button" hlmBtn variant="secondary" (click)="askHint()" [disabled]="hint() || status() !== 'play'"><ca-icon name="bulb" [size]="18" />{{ t('Hint') }}</button>
+            <button type="button" hlmBtn variant="secondary" (click)="solution()" [disabled]="status() === 'checking' || status() === 'intro'">{{ t(t(t('Solution'))) }}</button>
+            <button type="button" hlmBtn variant="ghost" (click)="next()">{{ t('Skip') }}</button>
           }
         </div>
       </div>
     } @else if (mode() === 'mistakes') {
       <div hlmCard class="empty">
-        <strong>Aucune erreur à corriger pour l'instant</strong>
-        <p>Analysez quelques parties : chaque erreur et chaque gaffe devient un exercice ici.</p>
-        <a hlmBtn routerLink="/parties">Choisir des parties à analyser</a>
+        <strong>{{ t('No mistakes to fix yet') }}</strong>
+        <p>{{ t('Analyze a few games: every mistake and blunder becomes an exercise here.') }}</p>
+        <a hlmBtn routerLink="/games">{{ t('Choose games to analyze') }}</a>
       </div>
     } @else if (service.failed()) {
       <div hlmCard class="empty">
-        <strong>Les puzzles n'ont pas pu être chargés</strong>
-        <button type="button" hlmBtn variant="secondary" (click)="service.load()">Réessayer</button>
+        <strong>{{ t('The puzzles could not be loaded') }}</strong>
+        <button type="button" hlmBtn variant="secondary" (click)="service.load()">{{ t('Try again') }}</button>
       </div>
     } @else if (service.puzzles().length) {
       <div hlmCard class="empty">
-        <strong>Aucun puzzle avec ces réglages</strong>
-        <button type="button" hlmBtn variant="secondary" (click)="theme.set(''); opening.set('')">Effacer les réglages</button>
+        <strong>{{ t('No puzzles with these settings') }}</strong>
+        <button type="button" hlmBtn variant="secondary" (click)="theme.set(''); opening.set('')">{{ t('Clear settings') }}</button>
       </div>
     }
 
     @if (mode() === 'puzzles') {
       <dl hlmCard class="stats" data-testid="puzzle-stats">
         <div>
-          <dt>Classement puzzles</dt>
+          <dt>{{ t('Puzzle rating') }}</dt>
           <dd>
             {{ service.progress().rating }}
             @if (change() !== null) {
@@ -82,27 +82,27 @@
             }
           </dd>
         </div>
-        <div><dt>Résolus</dt><dd>{{ service.progress().solved }}<small class="muted">sur {{ service.progress().played }}</small></dd></div>
-        <div><dt>Série</dt><dd>{{ service.progress().streak }}<small class="muted">record {{ service.progress().bestStreak }}</small></dd></div>
+        <div><dt>{{ t('Solved') }}</dt><dd>{{ service.progress().solved }}<small class="muted">{{ t('out of {n}', { n: service.progress().played }) }}</small></dd></div>
+        <div><dt>{{ t('Streak') }}</dt><dd>{{ service.progress().streak }}<small class="muted">{{ t('best {n}', { n: service.progress().bestStreak }) }}</small></dd></div>
       </dl>
 
       <div hlmCard class="settings">
-        <ca-segmented label="Difficulté" [options]="difficulties" [(value)]="difficulty" />
+        <ca-segmented [label]="t('Difficulty')" [options]="difficulties" [(value)]="difficulty" />
         <div class="field">
-          <span>Thème</span>
-          <hlm-native-select class="w-full" aria-label="Thème" [value]="theme()" (valueChange)="theme.set($event ?? '')">
-            <option value="">Tous les thèmes</option>
+          <span>{{ t('Theme') }}</span>
+          <hlm-native-select class="w-full" [aria-label]="t('Theme')" [value]="theme()" (valueChange)="theme.set($event ?? '')">
+            <option value="">{{ t('All themes') }}</option>
             @for (t of themes(); track t.key) {
               <option [value]="t.key">{{ t.label }} ({{ t.count }})</option>
             }
           </hlm-native-select>
         </div>
         <div class="field">
-          <span>Ouverture</span>
-          <hlm-native-select class="w-full" aria-label="Ouverture" [value]="opening()" (valueChange)="opening.set($event ?? '')">
-            <option value="">Toutes les ouvertures</option>
+          <span>{{ t('Opening') }}</span>
+          <hlm-native-select class="w-full" [aria-label]="t('Opening')" [value]="opening()" (valueChange)="opening.set($event ?? '')">
+            <option value="">{{ t('All openings') }}</option>
             @if (service.suggested().length) {
-              <option value="suggested">Celles de vos parties</option>
+              <option value="suggested">{{ t('The ones you play') }}</option>
             }
             @for (o of openings(); track o.tag) {
               <option [value]="o.tag">{{ o.label }} ({{ o.count }})</option>
@@ -111,13 +111,13 @@
         </div>
         @if (service.suggested().length) {
           <div class="suggest">
-            <span class="muted small">D'après vos parties</span>
+            <span class="muted small">{{ t('From your games') }}</span>
             @for (s of service.suggested(); track s.tag) {
               <button type="button" class="tag" [class.on]="opening() === s.tag" [attr.aria-pressed]="opening() === s.tag" (click)="opening.set(opening() === s.tag ? '' : s.tag)">{{ name(s.name) }}</button>
             }
           </div>
         }
-        <p class="muted small">{{ plural(available(), 'puzzle correspond', 'puzzles correspondent') }} à ces réglages.</p>
+        <p class="muted small">{{ t('{puzzles} with these settings.', { puzzles: plural(available(), 'puzzle') }) }}</p>
       </div>
     }
   </section>

@@ -1,11 +1,12 @@
 import { Component, computed, input } from '@angular/core';
+import { t } from '../core/i18n';
 import { Score, formatEval, winPercent } from '../core/engine/analysis';
 import type { Color } from '../core/models';
 
 @Component({
   selector: 'ca-eval-bar',
   template: `
-    <div class="bar" [class.flipped]="orientation() === 'black'" role="img" [attr.aria-label]="'Évaluation : ' + text()">
+    <div class="bar" [class.flipped]="orientation() === 'black'" role="img" [attr.aria-label]="t('Evaluation: {score}', { score: text() })">
       <i [style.height.%]="white()"></i>
       <span [class.on-white]="white() >= 50">{{ text() }}</span>
     </div>
@@ -61,6 +62,7 @@ import type { Color } from '../core/models';
   `,
 })
 export class EvalBar {
+  protected readonly t = t;
   readonly score = input<Score | null | undefined>(null);
   readonly orientation = input<Color>('white');
   protected readonly white = computed(() => {

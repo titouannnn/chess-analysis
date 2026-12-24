@@ -1,3 +1,4 @@
+import { option } from '../i18n';
 import { Chess } from 'chessops/chess';
 import { chessgroundDests } from 'chessops/compat';
 import { INITIAL_FEN, makeFen, parseFen } from 'chessops/fen';
@@ -118,11 +119,11 @@ export function isPromotion(fen: string, from: string, to: string): boolean {
   return square !== undefined && pos?.board.get(square)?.role === 'pawn';
 }
 
-export const PROMOTIONS: readonly { role: Role; char: string; label: string }[] = [
-  { role: 'queen', char: 'q', label: 'Dame' },
-  { role: 'knight', char: 'n', label: 'Cavalier' },
-  { role: 'rook', char: 'r', label: 'Tour' },
-  { role: 'bishop', char: 'b', label: 'Fou' },
+export const PROMOTIONS: readonly { role: Role; value: string; readonly label: string }[] = [
+  Object.assign(option('q', 'Queen'), { role: 'queen' as const }),
+  Object.assign(option('n', 'Knight'), { role: 'knight' as const }),
+  Object.assign(option('r', 'Rook'), { role: 'rook' as const }),
+  Object.assign(option('b', 'Bishop'), { role: 'bishop' as const }),
 ];
 
 const SAN_FR: Record<string, string> = { K: 'R', Q: 'D', R: 'T', B: 'F', N: 'C' };

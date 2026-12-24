@@ -1,9 +1,10 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { t } from '../core/i18n';
 import type { Game } from '../core/models';
 import { SettingsStore } from '../core/settings.store';
 import { TreeCell, repertoire } from '../core/stats/opening-report';
 import { VERDICT_LABELS } from '../core/stats/verdict';
-import { formatNumber, formatPercent } from './format';
+import { formatNumber, formatPercent, plural } from './format';
 import { hostWidth } from './measure';
 
 /** Teinte selon l'écart au score attendu ; neutre tant que l'échantillon est trop petit. */
@@ -41,7 +42,7 @@ export function diffColor(delta: number, n: number): { bg: string; fg: string } 
           } @else {
             <span class="sr-only">{{ c.share }}</span>
           }
-          <span class="sr-only">parties. {{ c.verdict }}</span>
+          <span class="sr-only">{{ t('games') }}. {{ c.verdict }}</span>
         </button>
       }
     </div>
@@ -50,9 +51,9 @@ export function diffColor(delta: number, n: number): { bg: string; fg: string } 
         <b class="text-foreground">{{ a.path }}</b> {{ a.detail }}
       } @else {
         <span class="inline-flex flex-wrap items-center gap-x-5 gap-y-1">
-          <span>Plus une case est haute, plus le coup est joué.</span>
-          <span class="inline-flex items-center gap-2"><i class="size-3 rounded-sm" style="background: var(--diff-3n)"></i>sous votre niveau</span>
-          <span class="inline-flex items-center gap-2"><i class="size-3 rounded-sm" style="background: var(--diff-3p)"></i>au-dessus</span>
+          <span>{{ t('The taller the block, the more often it is played.') }}</span>
+          <span class="inline-flex items-center gap-2"><i class="size-3 rounded-sm" style="background: var(--diff-3n)"></i>{{ t('below your level') }}</span>
+          <span class="inline-flex items-center gap-2"><i class="size-3 rounded-sm" style="background: var(--diff-3p)"></i>{{ t('above it') }}</span>
         </span>
       }
     </p>
@@ -70,6 +71,7 @@ export function diffColor(delta: number, n: number): { bg: string; fg: string } 
   `,
 })
 export class RepertoireTree {
+  protected readonly t = t;
   readonly games = input.required<readonly Game[]>();
   readonly line = input<readonly string[]>([]);
   readonly depth = input(6);
@@ -100,7 +102,7 @@ export class RepertoireTree {
         share: `${formatPercent(cell.score)} · ${formatNumber(cell.n)}`,
         style: `left:${(cell.depth / depth) * 100}%;width:calc(${100 / depth}% - 3px);top:${cell.from * h}px;height:${Math.max(3, px)}px;background:${bg};color:${fg}`,
         path: cell.line.map((s, i) => (i % 2 ? '' : `${i / 2 + 1}. `) + this.settings.san(s)).join(' '),
-        detail: `${formatNumber(cell.n)} parties, ${formatPercent(cell.score)} des points, ${formatPercent(cell.score - cell.delta)} attendus.`,
+        detail: t('{games}, {score} of points, {expected} expected.', { games: plural(cell.n, 'game'), score: formatPercent(cell.score), expected: formatPercent(cell.score - cell.delta) }),
         number: `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}`,
         verdict: VERDICT_LABELS[cell.verdict],
       };

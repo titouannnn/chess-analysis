@@ -39,8 +39,8 @@ import { ClassValue } from "cn";
   `,
 })
 export class HlmCommandDialog {
-  public readonly title = input<string>("Recherche");
-  public readonly description = input<string>("Page, ouverture ou adversaire");
+  public readonly title = input<string>("Search");
+  public readonly description = input<string>("Page, opening or opponent");
 
   public readonly state = input<BrnDialogState>("closed");
   protected readonly _state = linkedSignal(this.state);

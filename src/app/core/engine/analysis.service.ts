@@ -1,3 +1,4 @@
+import { option } from '../i18n';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { INITIAL_FEN, boardInfo, normalizeUci, playSans } from '../chess/position';
 import { storage } from '../data/db';
@@ -8,10 +9,10 @@ import { EngineError, UciEngine } from './uci-engine';
 
 export type AnalysisLevel = 'fast' | 'standard' | 'deep';
 
-export const ANALYSIS_LEVELS: Record<AnalysisLevel, { label: string; hint: string; depth: number; movetime: number }> = {
-  fast: { label: 'Rapide', hint: 'Profondeur 12', depth: 12, movetime: 1000 },
-  standard: { label: 'Standard', hint: 'Profondeur 15', depth: 15, movetime: 3000 },
-  deep: { label: 'Approfondie', hint: 'Profondeur 19', depth: 19, movetime: 12_000 },
+export const ANALYSIS_LEVELS: Record<AnalysisLevel, { value: AnalysisLevel; readonly label: string; depth: number; movetime: number }> = {
+  fast: Object.assign(option('fast' as const, 'Quick'), { depth: 12, movetime: 1000 }),
+  standard: Object.assign(option('standard' as const, 'Standard'), { depth: 15, movetime: 3000 }),
+  deep: Object.assign(option('deep' as const, 'Deep'), { depth: 19, movetime: 12_000 }),
 };
 
 export const POOL_SIZE = Math.max(1, Math.min(4, (globalThis.navigator?.hardwareConcurrency ?? 4) - 1));

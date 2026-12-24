@@ -7,7 +7,8 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
-import { OpeningClassifier, familyFr, openingFr, openingTag } from '../../core/chess/openings';
+import { option, t } from '../../core/i18n';
+import { OpeningClassifier, familyName, openingName, openingTag } from '../../core/chess/openings';
 import { INITIAL_FEN, playSans, playUci } from '../../core/chess/position';
 import { OpeningsService } from '../../core/data/openings.service';
 import { LibraryStore } from '../../core/library.store';
@@ -21,6 +22,7 @@ import { formatDate, formatNumber, formatPercent, plural } from '../../ui/format
 import { Icon } from '../../ui/icon';
 import { NoGames } from '../../ui/no-games';
 import { RepertoireTree } from '../../ui/repertoire-tree';
+import { OUTCOME_LETTERS } from '../../ui/score-mark';
 import { Segmented } from '../../ui/segmented';
 import { VerdictMark } from '../../ui/verdict';
 import { WdlBar } from '../../ui/wdl-bar';
@@ -35,9 +37,10 @@ type SortKey = 'total' | 'score' | 'verdict';
   host: { '(window:keydown)': 'onKey($event)' },
 })
 export class Openings {
-  /** Position de départ venue d'une fiche : ?coups=e4 e5&couleur=black */
-  readonly coups = input<string>();
-  readonly couleur = input<string>();
+  protected readonly t = t;
+  /** Position de départ venue d'une fiche : ?moves=e4 e5&color=black */
+  readonly startMoves = input<string>(undefined, { alias: 'moves' });
+  readonly color = input<string>();
 
   protected readonly library = inject(LibraryStore);
   protected readonly settings = inject(SettingsStore);
@@ -45,13 +48,13 @@ export class Openings {
   private readonly book = signal<OpeningClassifier | null>(null);
 
   protected readonly sides: { value: Color; label: string }[] = [
-    { value: 'white', label: 'Avec les Blancs' },
-    { value: 'black', label: 'Avec les Noirs' },
+    option('white' as const, 'As White'),
+    option('black' as const, 'As Black'),
   ];
   /** Un arbre mélangeant les deux camps n'aurait pas de sens : on en étudie un à la fois. */
   protected readonly side = linkedSignal<Color>(() => {
     const c = this.library.filters().color;
-    return c === 'all' ? (this.couleur() === 'black' ? 'black' : 'white') : c;
+    return c === 'all' ? (this.color() === 'black' ? 'black' : 'white') : c;
   });
   protected readonly sideGames = computed(() => this.library.filtered().filter((g) => g.color === this.side()));
 
@@ -69,13 +72,13 @@ export class Openings {
     return m?.plies ? m : null;
   });
   protected readonly name = computed(() => {
-    if (!this.line().length) return this.side() === 'white' ? 'Votre répertoire avec les Blancs' : 'Votre répertoire avec les Noirs';
+    if (!this.line().length) return this.side() === 'white' ? t('Your repertoire as White') : t('Your repertoire as Black');
     const m = this.match();
-    return m ? openingFr(m.name) : 'Hors des ouvertures connues';
+    return m ? openingName(m.name) : t('Outside known openings');
   });
   protected readonly sheet = computed(() => {
     const m = this.match();
-    return m ? { tag: openingTag(m.name), label: familyFr(m.name) } : null;
+    return m ? { tag: openingTag(m.name), label: familyName(m.name) } : null;
   });
 
   protected readonly explored = computed(() => explore(this.sideGames(), this.line()));
@@ -84,7 +87,7 @@ export class Openings {
     return moves.slice(0, 12).map((m) => ({ ...m, share: (m.total / here.total) * 100 }));
   });
   protected readonly hereScore = computed(() => scoreOf(this.explored().here));
-  protected readonly toMove = computed(() => (this.line().length % 2 ? 'Noirs' : 'Blancs'));
+  protected readonly toMove = computed(() => (this.line().length % 2 ? t('Black') : t('White')));
   protected readonly sample = computed(() => (this.line().length ? this.explored().games.slice(0, 4) : []));
   protected readonly here = computed(() => summarize(this.explored().games));
   protected readonly crumbs = computed(() => this.line().map((san, i) => ({ text: `${i % 2 ? '' : `${i / 2 + 1}. `}${this.settings.san(san)}`, plies: i + 1 })));
@@ -94,7 +97,7 @@ export class Openings {
   protected readonly sort = signal<{ key: SortKey; asc: boolean }>({ key: 'total', asc: false });
   protected readonly minGames = signal(3);
   protected readonly shown = signal(15);
-  private readonly stats = computed(() => openingStats(this.library.filtered()).map((s) => ({ ...s, label: openingFr(s.name), verdict: verdictOf({ z: s.z, n: s.total }) })));
+  private readonly stats = computed(() => openingStats(this.library.filtered()).map((s) => ({ ...s, label: openingName(s.name), verdict: verdictOf({ z: s.z, n: s.total }) })));
   protected readonly families = computed(() => {
     const q = this.search().trim().toLowerCase();
     const { key, asc } = this.sort();
@@ -107,6 +110,7 @@ export class Openings {
 
   protected readonly percent = formatPercent;
   protected readonly number = formatNumber;
+  protected readonly letters = OUTCOME_LETTERS;
   protected readonly plural = plural;
   protected readonly date = formatDate;
   protected readonly tag = openingTag;
@@ -117,8 +121,8 @@ export class Openings {
       .then((c) => this.book.set(c))
       .catch(() => undefined);
     effect(() => {
-      const coups = this.coups();
-      if (coups) this.line.set(coups.split(' '));
+      const moves = this.startMoves();
+      if (moves) this.line.set(moves.split(' '));
     });
   }
 
@@ -155,7 +159,7 @@ export class Openings {
   }
 
   protected analyse(): void {
-    void this.router.navigate(['/analyse'], { queryParams: { coups: this.line().join(' ') } });
+    void this.router.navigate(['/analysis'], { queryParams: { moves: this.line().join(' ') } });
   }
 
   protected onKey(e: KeyboardEvent): void {

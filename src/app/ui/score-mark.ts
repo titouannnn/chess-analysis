@@ -1,8 +1,9 @@
 import { Component, input } from '@angular/core';
-import type { Outcome } from '../core/models';
+import { labels } from '../core/i18n';
+import { OUTCOME_LABELS, Outcome } from '../core/models';
 
-const TEXT: Record<Outcome, string> = { win: 'V', draw: 'N', loss: 'D' };
-const LABEL: Record<Outcome, string> = { win: 'Victoire', draw: 'Nulle', loss: 'Défaite' };
+/** Initiale du résultat. */
+export const OUTCOME_LETTERS: Record<Outcome, string> = labels({ win: 'W', draw: 'D', loss: 'L' });
 
 /** Pastille de résultat : victoire, nulle ou défaite. */
 @Component({
@@ -11,6 +12,6 @@ const LABEL: Record<Outcome, string> = { win: 'Victoire', draw: 'Nulle', loss: '
 })
 export class ScoreMark {
   readonly outcome = input.required<Outcome>();
-  protected readonly text = TEXT;
-  protected readonly label = LABEL;
+  protected readonly text = OUTCOME_LETTERS;
+  protected readonly label = OUTCOME_LABELS;
 }

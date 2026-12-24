@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { HlmTableImports } from '@spartan-ng/helm/table';
+import { t } from '../core/i18n';
 import { LibraryStore } from '../core/library.store';
 import type { Game } from '../core/models';
 import { DIMENSIONS, MEASURES, crosstab } from '../core/stats/cube';
@@ -22,12 +23,12 @@ import { WdlBar } from './wdl-bar';
       <table hlmTable>
         <thead hlmTHead>
           <tr hlmTr>
-            <th hlmTh><span class="sr-only">Critère</span></th>
-            <th hlmTh class="text-right">Parties</th>
-            <th hlmTh class="text-right">Points</th>
-            <th hlmTh class="hidden text-right sm:table-cell">Attendu</th>
-            <th hlmTh><span class="sr-only">Verdict</span></th>
-            <th hlmTh class="w-[34%]"><span class="sr-only">Répartition</span></th>
+            <th hlmTh><span class="sr-only">{{ t('Criterion') }}</span></th>
+            <th hlmTh class="text-right">{{ t('Games') }}</th>
+            <th hlmTh class="text-right">{{ t('Score') }}</th>
+            <th hlmTh class="hidden text-right sm:table-cell">{{ t('Expected') }}</th>
+            <th hlmTh><span class="sr-only">{{ t(t(t('Verdict'))) }}</span></th>
+            <th hlmTh class="w-[34%]"><span class="sr-only">{{ t('Breakdown') }}</span></th>
           </tr>
         </thead>
         <tbody hlmTBody>
@@ -41,7 +42,7 @@ import { WdlBar } from './wdl-bar';
               <td hlmTd><ca-wdl [tally]="r.tally" /></td>
             </tr>
           } @empty {
-            <tr hlmTr><td hlmTd colspan="6" class="text-muted-foreground">Rien à montrer sur ces parties.</td></tr>
+            <tr hlmTr><td hlmTd colspan="6" class="text-muted-foreground">{{ t('Nothing to show for these games.') }}</td></tr>
           }
         </tbody>
       </table>
@@ -49,6 +50,7 @@ import { WdlBar } from './wdl-bar';
   `,
 })
 export class Breakdown {
+  protected readonly t = t;
   readonly games = input.required<readonly Game[]>();
   readonly by = input.required<string>();
   readonly title = input('');

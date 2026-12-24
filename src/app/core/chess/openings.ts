@@ -1,3 +1,4 @@
+import { lang } from '../i18n';
 import { Chess } from 'chessops/chess';
 import { makeFen } from 'chessops/fen';
 import { parseSan } from 'chessops/san';
@@ -185,7 +186,15 @@ export function openingFr(name: string): string {
   return tail ? `${head}\u00a0: ${tail.split(', ').map(translatePart).join(', ')}` : head;
 }
 
-export const familyFr = (name: string): string => openingFr(openingFamily(name));
+/** Nom affiché, dans la langue choisie. */
+export const openingName = (name: string): string => (lang() === 'fr' ? openingFr(name) : name === 'Unknown' ? 'Unknown opening' : name);
+export const familyName = (name: string): string => openingName(openingFamily(name));
+
+/** Variante seule, sans la famille ; vide s'il n'y en a pas. */
+export function variationName(name: string): string {
+  const rest = lang() === 'fr' ? openingFr(name).split('\u00a0: ')[1] : name.split(':').slice(1).join(':').trim();
+  return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : '';
+}
 
 /** Clé commune entre « King's Pawn Game » et le tag de puzzle « Kings_Pawn_Game ». */
 export function openingTag(name: string): string {

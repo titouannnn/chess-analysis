@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { t } from './core/i18n';
 import { filter, map } from 'rxjs';
 import { AnalysisService } from './core/engine/analysis.service';
 import { LibraryStore } from './core/library.store';
@@ -20,6 +21,7 @@ import { Logo } from './ui/logo';
   host: { '(window:keydown)': 'onKey($event)' },
 })
 export class App {
+  protected readonly t = t;
   protected readonly library = inject(LibraryStore);
   /** Applique le thème dès le démarrage. */
   protected readonly settings = inject(SettingsStore);
@@ -28,12 +30,12 @@ export class App {
   private readonly router = inject(Router);
 
   protected readonly nav: { path: string; label: string; short: string; icon: IconName }[] = [
-    { path: '/tableau-de-bord', label: 'Tableau de bord', short: 'Bilan', icon: 'chart' },
-    { path: '/parties', label: 'Parties', short: 'Parties', icon: 'list' },
-    { path: '/ouvertures', label: 'Ouvertures', short: 'Ouvertures', icon: 'tree' },
-    { path: '/analyse', label: 'Analyse', short: 'Analyse', icon: 'cpu' },
-    { path: '/puzzles', label: 'Puzzles', short: 'Puzzles', icon: 'puzzle' },
-    { path: '/labo', label: 'Labo', short: 'Labo', icon: 'lab' },
+    { path: '/dashboard', label: 'Dashboard', short: 'Overview', icon: 'chart' },
+    { path: '/games', label: 'Games', short: 'Games', icon: 'list' },
+    { path: '/openings', label: 'Openings', short: 'Openings', icon: 'tree' },
+    { path: '/analysis', label: 'Analysis', short: 'Analysis', icon: 'cpu' },
+    { path: '/puzzles', label: t(t('Puzzles')), short: t(t('Puzzles')), icon: 'puzzle' },
+    { path: '/lab', label: 'Lab', short: 'Lab', icon: 'lab' },
   ];
 
   private readonly url = toSignal(

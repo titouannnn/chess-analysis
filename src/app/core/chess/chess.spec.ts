@@ -1,5 +1,5 @@
 import { extractMainline, parseHeaders } from './pgn';
-import { OpeningClassifier, familyFr, openingFr, openingTag, positionKey } from './openings';
+import { OpeningClassifier, openingFr, openingTag, positionKey } from './openings';
 import { INITIAL_FEN, boardInfo, isPromotion, playSans, playUci, pvToSans, sanFr } from './position';
 import { MoveTree, PgnError, moveNumber, readNotation } from './tree';
 
@@ -46,7 +46,7 @@ describe('ouvertures', () => {
   it('traduit les noms', () => {
     expect(openingFr('Sicilian Defense: Najdorf Variation')).toBe('Défense sicilienne\u00a0: variante Najdorf');
     expect(openingFr('French Defense: Exchange Variation')).toBe("Défense française\u00a0: variante d'échange");
-    expect(familyFr('Italian Game: Evans Gambit')).toBe('Partie italienne');
+    expect(openingFr('Italian Game')).toBe('Partie italienne');
     expect(openingFr('Englund Gambit')).toBe('Gambit Englund');
   });
 
@@ -116,6 +116,6 @@ describe('arbre de coups', () => {
   it('explique ce qui ne va pas', () => {
     expect(() => readNotation('')).toThrow(PgnError);
     expect(() => readNotation('bonjour')).toThrow(PgnError);
-    expect(() => readNotation('1. e4 e5 2. Ke3')).toThrow(/Coup illisible/);
+    expect(() => readNotation('1. e4 e5 2. Ke3')).toThrow(/Unreadable move/);
   });
 });

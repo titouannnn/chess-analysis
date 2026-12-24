@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { t } from '../../core/i18n';
 import { INITIAL_FEN, playSans } from '../../core/chess/position';
 import { ImportError, isAbort } from '../../core/data/http';
 import { Evaluation } from '../../core/engine/analysis';
@@ -35,6 +36,7 @@ const EVALS: Evaluation[] = [
   styleUrl: './home.css',
 })
 export class Home {
+  protected readonly t = t;
   protected readonly library = inject(LibraryStore);
   protected readonly settings = inject(SettingsStore);
   private readonly router = inject(Router);
@@ -42,6 +44,10 @@ export class Home {
   protected readonly platforms = [
     { value: 'chess.com' as Platform, label: 'Chess.com' },
     { value: 'lichess' as Platform, label: 'Lichess' },
+  ];
+  protected readonly languages = [
+    { value: 'en' as const, label: 'English' },
+    { value: 'fr' as const, label: 'Français' },
   ];
   protected readonly platform = signal<Platform>('chess.com');
   protected readonly username = signal('');
@@ -91,8 +97,8 @@ export class Home {
 
   protected async submit(): Promise<void> {
     const name = this.username().trim();
-    if (!name) return this.error.set('Entrez votre pseudo.');
-    if (!USERNAME.test(name)) return this.error.set('Un pseudo ne contient que des lettres, des chiffres, des tirets et des tirets bas.');
+    if (!name) return this.error.set(t('Enter your username.'));
+    if (!USERNAME.test(name)) return this.error.set(t('A username only has letters, digits, hyphens and underscores.'));
     await this.start(() => this.library.open(this.platform(), name));
   }
 
@@ -115,15 +121,15 @@ export class Home {
     this.error.set('');
     try {
       await action();
-      await this.router.navigate(['/tableau-de-bord']);
+      await this.router.navigate(['/dashboard']);
     } catch (e) {
       this.library.error.set(null);
       if (isAbort(e)) return;
       const site = this.platform() === 'lichess' ? 'Lichess' : 'Chess.com';
       if (e instanceof ImportError) {
-        this.error.set(e.code === 'not-found' ? `Aucun joueur « ${this.username().trim()} » sur ${site}. Vérifiez l'orthographe ou changez de site.` : e.message);
+        this.error.set(e.code === 'not-found' ? t('No player “{name}” on {site}. Check the spelling or switch sites.', { name: this.username().trim(), site }) : e.message);
       } else {
-        this.error.set("L'import a échoué. Réessayez dans un instant.");
+        this.error.set(t('The import failed. Try again in a moment.'));
       }
     } finally {
       this.loading.set(false);

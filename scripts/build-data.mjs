@@ -77,7 +77,7 @@ try {
       .sort((a, b) => b.date - a.date)
       .slice(0, 400);
     // Les adversaires n'ont pas à figurer dans une démo.
-    games.forEach((g, i) => Object.assign(g, { id: `demo:${i}`, url: '', opponent: `Adversaire ${i + 1}` }));
+    games.forEach((g, i) => Object.assign(g, { id: `demo:${i}`, url: '', opponent: `Opponent ${i + 1}` }));
     write('demo.json', games);
   }
 } finally {

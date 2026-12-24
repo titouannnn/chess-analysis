@@ -67,7 +67,7 @@ export class HlmDialogContent {
     },
   );
   public readonly closeLabel = input<string>(
-    this._dialogContext?.$closeLabel ?? "Fermer",
+    this._dialogContext?.$closeLabel ?? "Close",
   );
 
   public readonly state = computed(() => this._dialogRef?.state() ?? "closed");

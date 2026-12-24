@@ -1,17 +1,18 @@
+import { labels } from '../i18n';
 import type { Game } from '../models';
 import { overPerformance, scoreOf, tally } from './stats';
 
 /** Annotations de la notation d'échecs, appliquées aux résultats. */
 export type Verdict = '!!' | '!' | '=' | '?' | '??' | '∞';
 
-export const VERDICT_LABELS: Record<Verdict, string> = {
-  '!!': 'Nettement mieux que prévu',
-  '!': 'Mieux que prévu',
-  '=': 'Conforme à votre niveau',
-  '?': 'Moins bien que prévu',
-  '??': 'Nettement moins bien que prévu',
-  '∞': 'Trop peu de parties pour juger',
-};
+export const VERDICT_LABELS: Record<Verdict, string> = labels({
+  '!!': 'Far better than expected',
+  '!': 'Better than expected',
+  '=': 'As expected',
+  '?': 'Worse than expected',
+  '??': 'Far worse than expected',
+  '∞': 'Too few games to tell',
+});
 
 export const MIN_FOR_VERDICT = 8;
 

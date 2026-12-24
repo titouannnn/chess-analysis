@@ -1,3 +1,4 @@
+import { option, t } from './i18n';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { importChesscom } from './data/chesscom';
 import { storage } from './data/db';
@@ -12,10 +13,10 @@ import { fillGaps, mainTimeClass } from './stats/stats';
 export type Period = '30d' | '90d' | '1y' | 'all';
 
 export const PERIODS: readonly { value: Period; label: string; days: number }[] = [
-  { value: '30d', label: '30 jours', days: 30 },
-  { value: '90d', label: '3 mois', days: 90 },
-  { value: '1y', label: '1 an', days: 365 },
-  { value: 'all', label: 'Tout', days: Infinity },
+  Object.assign(option('30d' as const, '30 days'), { days: 30 }),
+  Object.assign(option('90d' as const, '3 months'), { days: 90 }),
+  Object.assign(option('1y' as const, '1 year'), { days: 365 }),
+  Object.assign(option('all' as const, 'All time'), { days: Infinity }),
 ];
 
 export interface Filters {
@@ -114,13 +115,13 @@ export class LibraryStore {
     this.cancel();
     this.error.set(null);
     const res = await fetch(new URL('data/demo.json', document.baseURI));
-    if (!res.ok) throw new ImportError('server', 'La démonstration est indisponible.');
+    if (!res.ok) throw new ImportError('server', t('The demo is unavailable.'));
     const games = (await res.json()) as Game[];
     // Dates décalées d'un nombre entier de semaines, pour que les périodes récentes soient remplies.
     const shift = Math.floor((Date.now() - games[0].date) / (7 * DAY)) * 7 * DAY;
     for (const g of games) g.date += shift;
     this.activate(
-      { key: DEMO_KEY, platform: 'chess.com', username: 'Démonstration', lastSync: Date.now(), gameCount: games.length, doneArchives: [] },
+      { key: DEMO_KEY, platform: 'chess.com', username: 'Demo', lastSync: Date.now(), gameCount: games.length, doneArchives: [] },
       games,
     );
   }
@@ -203,7 +204,7 @@ export class LibraryStore {
           },
         });
         if (!current()) return;
-        if (byId.size === 0) throw new ImportError('empty', "Aucune partie d'échecs classiques trouvée pour ce joueur.");
+        if (byId.size === 0) throw new ImportError('empty', t('No standard chess games found for this player.'));
         const saved: Profile = { ...updated, lastSync: Date.now(), gameCount: byId.size };
         commit(saved);
         this.profiles.update((l) => [saved, ...l.filter((p) => p.key !== saved.key)]);
@@ -213,7 +214,7 @@ export class LibraryStore {
       run()
         .catch((e: unknown) => {
           if (isAbort(e) || !current()) return reject(e);
-          const err = e instanceof ImportError ? e : new ImportError('server', "L'import a échoué. Réessayez dans un instant.");
+          const err = e instanceof ImportError ? e : new ImportError('server', t('The import failed. Try again in a moment.'));
           if (!(e instanceof ImportError)) console.error(e);
           this.error.set(err);
           // Import interrompu en route : ce qui est arrivé reste consultable et sera complété la prochaine fois.

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { Node, PgnNodeData, defaultGame, makePgn, parsePgn, startingPosition, ChildNode } from 'chessops/pgn';
 import { makeSanAndPlay, parseSan } from 'chessops/san';
 import type { Color } from '../models';
@@ -97,19 +98,19 @@ export class PgnError extends Error {}
 /** Lit un PGN (variantes comprises) ou une simple position FEN. */
 export function readNotation(text: string): { tree: MoveTree; info: PgnInfo | null } {
   const input = text.trim();
-  if (!input) throw new PgnError('Collez un PGN ou une position FEN.');
+  if (!input) throw new PgnError(t('Paste a PGN or a FEN position.'));
   if (/^[1-8pnbrqkPNBRQK]+(\/[1-8pnbrqkPNBRQK]+){7}(\s|$)/.test(input)) {
     const pos = positionFrom(input);
-    if (!pos) throw new PgnError("Cette position FEN n'est pas valide.");
+    if (!pos) throw new PgnError(t('This FEN position is not valid.'));
     return { tree: new MoveTree(fenOf(pos)), info: null };
   }
 
   const game = parsePgn(input)[0];
   const start = game && startingPosition(game.headers);
-  if (!game || !start || start.isErr) throw new PgnError("La position de départ de ce PGN n'est pas lisible.");
+  if (!game || !start || start.isErr) throw new PgnError(t('The starting position of this PGN cannot be read.'));
   const variant = game.headers.get('Variant');
   if (variant && !/^(standard|chess|from position)$/i.test(variant)) {
-    throw new PgnError('Seuls les échecs classiques sont pris en charge.');
+    throw new PgnError(t('Only standard chess is supported.'));
   }
   const tree = new MoveTree(fenOf(start.value as never));
   let failure: string | null = null;
@@ -118,7 +119,7 @@ export function readNotation(text: string): { tree: MoveTree; info: PgnInfo | nu
       const pos = positionFrom(dst.fen)!;
       const move = parseSan(pos, child.data.san);
       if (!move) {
-        if (isMain && i === 0) failure ??= `Coup illisible : « ${child.data.san} » (coup ${Math.floor(dst.ply / 2) + 1}).`;
+        if (isMain && i === 0) failure ??= t('Unreadable move: “{san}” (move {n}).', { san: child.data.san, n: Math.floor(dst.ply / 2) + 1 });
         return;
       }
       const san = makeSanAndPlay(pos, move);
@@ -128,12 +129,12 @@ export function readNotation(text: string): { tree: MoveTree; info: PgnInfo | nu
   };
   walk(game.moves, tree.root, true);
   if (failure) throw new PgnError(failure);
-  if (tree.root.children.length === 0) throw new PgnError("Aucun coup trouvé. Vérifiez qu'il s'agit bien d'un PGN.");
+  if (tree.root.children.length === 0) throw new PgnError(t('No moves found. Check that this really is a PGN.'));
   const h = game.headers;
   const clean = (v: string | undefined, fallback: string) => (v && v !== '?' ? v : fallback);
   return {
     tree,
-    info: { white: clean(h.get('White'), 'Blancs'), black: clean(h.get('Black'), 'Noirs'), result: h.get('Result') ?? '*', headers: h },
+    info: { white: clean(h.get('White'), t('White')), black: clean(h.get('Black'), t('Black')), result: h.get('Result') ?? '*', headers: h },
   };
 }
 

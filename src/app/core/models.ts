@@ -1,3 +1,5 @@
+import { labels } from './i18n';
+
 export type Color = 'white' | 'black';
 export type Platform = 'chess.com' | 'lichess';
 export type TimeClass = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'daily';
@@ -63,28 +65,28 @@ export interface Profile {
 
 export const TIME_CLASSES: readonly TimeClass[] = ['bullet', 'blitz', 'rapid', 'classical', 'daily'];
 
-export const TIME_CLASS_LABELS: Record<TimeClass, string> = {
+export const TIME_CLASS_LABELS: Record<TimeClass, string> = labels({
   bullet: 'Bullet',
   blitz: 'Blitz',
-  rapid: 'Rapide',
-  classical: 'Classique',
-  daily: 'Correspondance',
-};
+  rapid: 'Rapid',
+  classical: 'Classical',
+  daily: 'Daily',
+});
 
-export const TERMINATION_LABELS: Record<Termination, string> = {
-  checkmate: 'Échec et mat',
-  resignation: 'Abandon',
-  timeout: 'Temps écoulé',
-  abandoned: 'Partie quittée',
-  stalemate: 'Pat',
-  repetition: 'Répétition',
-  insufficient: 'Matériel insuffisant',
-  agreement: 'Accord mutuel',
-  fifty: 'Règle des 50 coups',
-  other: 'Autre',
-};
+export const TERMINATION_LABELS: Record<Termination, string> = labels({
+  checkmate: 'Checkmate',
+  resignation: 'Resignation',
+  timeout: 'Time out',
+  abandoned: 'Abandoned',
+  stalemate: 'Stalemate',
+  repetition: 'Repetition',
+  insufficient: 'Insufficient material',
+  agreement: 'Agreement',
+  fifty: '50-move rule',
+  other: 'Other',
+});
 
-export const OUTCOME_LABELS: Record<Outcome, string> = { win: 'Victoire', draw: 'Nulle', loss: 'Défaite' };
+export const OUTCOME_LABELS: Record<Outcome, string> = labels({ win: 'Win', draw: 'Draw', loss: 'Loss' });
 
 export const profileKey = (platform: Platform, username: string): string =>
   `${platform}:${username.trim().toLowerCase()}`;

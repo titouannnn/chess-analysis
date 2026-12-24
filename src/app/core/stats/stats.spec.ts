@@ -1,5 +1,5 @@
 import type { Game } from '../models';
-import { activity, afterLoss, fillGaps, byOpponentStrength, explore, insights, monthly, openingStats, ratingSeries, scoreOf, streaks, tally, weekHeatmap } from './stats';
+import { activity, afterLoss, fillGaps, explore, insights, monthly, openingStats, ratingSeries, scoreOf, streaks, tally, weekHeatmap } from './stats';
 
 let seq = 0;
 const game = (o: Partial<Game> = {}): Game => ({
@@ -25,7 +25,7 @@ describe('statistiques', () => {
 
   it('remplit les mois sans partie', () => {
     const m = monthly([game({ date: new Date(2025, 2, 3).getTime() }), game({ date: new Date(2024, 11, 3).getTime() })]);
-    expect(m.map((b) => [b.title, b.total])).toEqual([['déc. 2024', 1], ['janv. 2025', 0], ['févr. 2025', 0], ['mars 2025', 1]]);
+    expect(m.map((b) => [b.title, b.total])).toEqual([['Dec 2024', 1], ['Jan 2025', 0], ['Feb 2025', 0], ['Mar 2025', 1]]);
   });
 
   it('place les parties par jour et tranche horaire', () => {
@@ -45,11 +45,6 @@ describe('statistiques', () => {
     expect(afterLoss(games).map((g) => g.id)).toEqual(['revanche']);
   });
 
-  it('classe les adversaires par écart de niveau', () => {
-    const b = byOpponentStrength([game({ gap: 100 }), game({ gap: -24 }), game({ gap: -25 }), game({ gap: undefined })]);
-    expect(b.map((x) => x.total)).toEqual([1, 0, 1, 1, 0]);
-  });
-
   it('retrouve l’écart de classement d’avant la partie', () => {
     // 1200 contre 1200 : +8 pour le vainqueur, −8 pour l'autre.
     const games = fillGaps([
@@ -63,9 +58,9 @@ describe('statistiques', () => {
   it('passe à la semaine sur une courte période', () => {
     const at = (m: number, d: number) => game({ date: new Date(2025, m, d, 20).getTime() });
     const { unit, buckets } = activity([at(3, 2), at(2, 17), at(2, 16)]);
-    expect(unit).toBe('semaine');
-    expect(buckets.map((b) => [b.label, b.total])).toEqual([['10 mars', 1], ['17 mars', 1], ['24 mars', 0], ['31 mars', 1]]);
-    expect(activity([at(8, 1), at(0, 1)]).unit).toBe('mois');
+    expect(unit).toBe('week');
+    expect(buckets.map((b) => [b.label, b.total])).toEqual([['Mar 10', 1], ['Mar 17', 1], ['Mar 24', 0], ['Mar 31', 1]]);
+    expect(activity([at(8, 1), at(0, 1)]).unit).toBe('month');
     expect(activity([]).buckets).toEqual([]);
   });
 

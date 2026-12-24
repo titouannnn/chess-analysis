@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { option, t } from '../core/i18n';
 import { LibraryStore, PERIODS } from '../core/library.store';
 import { Color, TIME_CLASSES, TIME_CLASS_LABELS, TimeClass } from '../core/models';
 import { Segmented } from './segmented';
@@ -8,9 +9,9 @@ import { Segmented } from './segmented';
   selector: 'ca-filter-bar',
   imports: [Segmented],
   template: `
-    <ca-segmented label="Période" [options]="periods" [value]="library.filters().period" (valueChange)="library.setFilters({ period: $event })" />
-    <ca-segmented label="Cadence" [options]="timeClasses()" [value]="library.filters().timeClass" (valueChange)="library.setFilters({ timeClass: $event })" />
-    <ca-segmented label="Couleur jouée" [options]="colors" [value]="library.filters().color" (valueChange)="library.setFilters({ color: $event })" />
+    <ca-segmented [label]="t('Period')" [options]="periods" [value]="library.filters().period" (valueChange)="library.setFilters({ period: $event })" />
+    <ca-segmented [label]="t('Time control')" [options]="timeClasses()" [value]="library.filters().timeClass" (valueChange)="library.setFilters({ timeClass: $event })" />
+    <ca-segmented [label]="t('Color played')" [options]="colors" [value]="library.filters().color" (valueChange)="library.setFilters({ color: $event })" />
   `,
   styles: `
     :host {
@@ -22,15 +23,16 @@ import { Segmented } from './segmented';
   `,
 })
 export class FilterBar {
+  protected readonly t = t;
   protected readonly library = inject(LibraryStore);
   protected readonly periods = PERIODS;
   protected readonly colors: { value: Color | 'all'; label: string }[] = [
-    { value: 'all', label: 'Deux couleurs' },
-    { value: 'white', label: 'Blancs' },
-    { value: 'black', label: 'Noirs' },
+    option('all' as const, 'Both colors'),
+    option('white' as const, 'White'),
+    option('black' as const, 'Black'),
   ];
   protected readonly timeClasses = computed<{ value: TimeClass | 'all'; label: string }[]>(() => [
-    { value: 'all', label: 'Toutes' },
+    option('all' as const, 'All'),
     ...TIME_CLASSES.filter((t) => this.library.timeClasses().has(t)).map((value) => ({ value, label: TIME_CLASS_LABELS[value] })),
   ]);
 }

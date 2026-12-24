@@ -3,7 +3,8 @@ import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
-import { openingFr } from '../../core/chess/openings';
+import { lang, option, t } from '../../core/i18n';
+import { openingName } from '../../core/chess/openings';
 import { boardInfo, playUci } from '../../core/chess/position';
 import { isEquivalent } from '../../core/engine/analysis';
 import { UciEngine } from '../../core/engine/uci-engine';
@@ -27,9 +28,10 @@ type Status = 'intro' | 'play' | 'checking' | 'wrong' | 'solved' | 'shown';
   styleUrl: './puzzles.css',
 })
 export class Puzzles {
+  protected readonly t = t;
   /** Clé d'ouverture venue du tableau de bord ou des ouvertures. */
-  readonly ouverture = input<string>();
-  /** ?mode=erreurs ouvre directement vos propres erreurs. */
+  readonly startOpening = input<string>(undefined, { alias: 'opening' });
+  /** ?mode=mistakes ouvre directement vos propres erreurs. */
   readonly startMode = input<string>(undefined, { alias: 'mode' });
 
   protected readonly service = inject(PuzzlesService);
@@ -43,9 +45,9 @@ export class Puzzles {
   protected readonly opening = signal('');
   protected readonly difficulty = signal<Difficulty>('normal');
   protected readonly difficulties: { value: Difficulty; label: string }[] = [
-    { value: 'easy', label: 'Facile' },
-    { value: 'normal', label: 'À mon niveau' },
-    { value: 'hard', label: 'Difficile' },
+    option('easy' as const, 'Easy'),
+    option('normal' as const, 'My level'),
+    option('hard' as const, 'Hard'),
   ];
 
   private readonly query = computed<PuzzleQuery>(() => {
@@ -66,16 +68,16 @@ export class Puzzles {
     return Object.entries(THEME_LABELS)
       .filter(([key]) => (count.get(key) ?? 0) > 0)
       .map(([key, label]) => ({ key, label, count: count.get(key)! }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+      .sort((a, b) => a.label.localeCompare(b.label, lang()));
   });
   protected readonly openings = computed(() => {
     const count = new Map<string, number>();
     for (const p of this.service.puzzles()) if (p.opening) count.set(p.opening, (count.get(p.opening) ?? 0) + 1);
-    return [...count].map(([tag, n]) => ({ tag, label: labelOf(tag), count: n })).sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+    return [...count].map(([tag, n]) => ({ tag, label: labelOf(tag), count: n })).sort((a, b) => a.label.localeCompare(b.label, lang()));
   });
   protected readonly modes = computed(() => [
-    { value: 'puzzles' as Mode, label: 'Puzzles' },
-    { value: 'mistakes' as Mode, label: `Vos erreurs (${this.service.mistakes().length})` },
+    { value: 'puzzles' as Mode, label: t(t(t('Puzzles'))) },
+    { value: 'mistakes' as Mode, label: t('Your mistakes ({n})', { n: this.service.mistakes().length }) },
   ]);
 
   /* ---------- Exercice en cours ---------- */
@@ -111,7 +113,7 @@ export class Puzzles {
   protected readonly signed = signed;
   protected readonly plural = plural;
   protected readonly date = formatDate;
-  protected readonly name = openingFr;
+  protected readonly name = openingName;
 
   constructor() {
     void this.service.load();
@@ -121,8 +123,8 @@ export class Puzzles {
     });
 
     effect(() => {
-      const o = this.ouverture();
-      const mistakes = this.startMode() === 'erreurs';
+      const o = this.startOpening();
+      const mistakes = this.startMode() === 'mistakes';
       untracked(() => {
         if (o) this.opening.set(o);
         if (mistakes) this.mode.set('mistakes');
@@ -308,5 +310,5 @@ function labelOf(tag: string): string {
     .split('_')
     .map((w) => APOSTROPHES[w] ?? w.replace(/(^|-)\w/g, (c) => c.toUpperCase()))
     .join(' ');
-  return openingFr(name);
+  return openingName(name);
 }

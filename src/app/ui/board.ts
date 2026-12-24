@@ -3,6 +3,7 @@ import type { Api } from '@lichess-org/chessground/api';
 import { Chessground } from '@lichess-org/chessground';
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import type { Dests, Key } from '@lichess-org/chessground/types';
+import { t } from '../core/i18n';
 import { PROMOTIONS, boardInfo, isPromotion } from '../core/chess/position';
 import type { Color } from '../core/models';
 import { Pieces, SettingsStore } from '../core/settings.store';
@@ -28,9 +29,9 @@ const BRUSHES = {
     <div #host class="host"></div>
     @if (promotion(); as p) {
       <div class="veil" (click)="cancelPromotion()">
-        <div class="picker" role="dialog" aria-label="Choisir la promotion" [style.left.%]="p.left" [class.from-bottom]="p.bottom">
-          @for (r of promotions; track r.char) {
-            <button type="button" class="cg-wrap" [attr.aria-label]="r.label" (click)="promote(r.char); $event.stopPropagation()">
+        <div class="picker" role="dialog" [attr.aria-label]="t('Choose the promotion')" [style.left.%]="p.left" [class.from-bottom]="p.bottom">
+          @for (r of promotions; track r.value) {
+            <button type="button" class="cg-wrap" [attr.aria-label]="r.label" (click)="promote(r.value); $event.stopPropagation()">
               <piece [class]="r.role + ' ' + p.color"></piece>
             </button>
           }
@@ -87,6 +88,7 @@ const BRUSHES = {
   `,
 })
 export class Board {
+  protected readonly t = t;
   readonly fen = input.required<string>();
   readonly orientation = input<Color>('white');
   readonly lastMove = input<string | null>(null);

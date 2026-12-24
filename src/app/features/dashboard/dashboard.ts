@@ -4,7 +4,8 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
-import { familyFr, openingFr, openingTag } from '../../core/chess/openings';
+import { decimal, hour, t, weekday } from '../../core/i18n';
+import { familyName, openingName, openingTag } from '../../core/chess/openings';
 import { PHASE_LABELS } from '../../core/engine/analysis';
 import { AnalysisService } from '../../core/engine/analysis.service';
 import { LibraryStore } from '../../core/library.store';
@@ -14,7 +15,6 @@ import { phaseStats } from '../../core/stats/phases';
 import {
   HeatCell,
   SLOTS,
-  WEEKDAYS,
   insights,
   mainTimeClass,
   activity,
@@ -35,6 +35,7 @@ import { Icon } from '../../ui/icon';
 import { LineChart } from '../../ui/line-chart';
 import { Mosaic } from '../../ui/mosaic';
 import { NoGames } from '../../ui/no-games';
+import { OUTCOME_LETTERS } from '../../ui/score-mark';
 import { Segmented } from '../../ui/segmented';
 import { WdlBar } from '../../ui/wdl-bar';
 
@@ -45,9 +46,10 @@ import { WdlBar } from '../../ui/wdl-bar';
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
-  /** Adresse partageable : ?joueur=pseudo&site=lichess */
-  readonly joueur = input<string>();
-  readonly site = input<string>();
+  protected readonly t = t;
+  /** Adresse partageable : ?player=pseudo&platform=lichess */
+  readonly player = input<string>();
+  readonly platform = input<string>();
 
   protected readonly library = inject(LibraryStore);
   protected readonly analysis = inject(AnalysisService);
@@ -88,8 +90,8 @@ export class Dashboard {
   protected readonly heat = computed(() => {
     const cells = weekHeatmap(this.games());
     const max = Math.max(1, ...cells.map((c) => c.total));
-    return WEEKDAYS.map((day, i) => ({
-      day,
+    return Array.from({ length: 7 }, (_, i) => ({
+      day: weekday(i).slice(0, 3),
       cells: cells.slice(i * SLOTS.length, (i + 1) * SLOTS.length).map((c) => ({ ...c, level: c.total ? Math.ceil((c.total / max) * 4) : 0, text: this.describe(c) })),
     }));
   });
@@ -102,14 +104,14 @@ export class Dashboard {
       const total = rows.reduce((s, r) => s + r.count, 0);
       return {
         outcome,
-        title: `${OUTCOME_LABELS[outcome]}s`,
+        title: outcome === 'win' ? t('Wins') : outcome === 'loss' ? t('Losses') : t('Draws'),
         total,
         rows: rows.map((r) => ({ label: TERMINATION_LABELS[r.reason], count: r.count, share: (r.count / total) * 100 })),
       };
     }),
   );
 
-  private readonly allInsights = computed(() => insights(this.games(), familyFr));
+  private readonly allInsights = computed(() => insights(this.games(), familyName));
   protected readonly strengths = computed(() => this.allInsights().filter((i) => i.tone === 'good').slice(0, 4));
   protected readonly weaknesses = computed(() => this.allInsights().filter((i) => i.tone === 'bad').slice(0, 4));
 
@@ -136,15 +138,18 @@ export class Dashboard {
   protected readonly number = formatNumber;
   protected readonly percent = formatPercent;
   protected readonly signed = signed;
+  protected readonly letters = OUTCOME_LETTERS;
+  protected readonly hour = hour;
+  protected readonly decimal = decimal;
   protected readonly plural = plural;
   protected readonly date = formatDate;
-  protected readonly opening = openingFr;
+  protected readonly opening = openingName;
   protected readonly tag = openingTag;
 
   constructor() {
     effect(() => {
-      const player = this.joueur();
-      const site = this.site();
+      const player = this.player();
+      const site = this.platform();
       if (!player) return;
       untracked(() => {
         const platform = site === 'lichess' ? 'lichess' : 'chess.com';
@@ -164,7 +169,7 @@ export class Dashboard {
   }
 
   protected openGame(g: Game): void {
-    void this.router.navigate(['/analyse', g.id]);
+    void this.router.navigate(['/analysis', g.id]);
   }
 
   protected chooseRating(tc: TimeClass): void {
@@ -172,6 +177,6 @@ export class Dashboard {
   }
 
   private describe(c: HeatCell): string {
-    return c.total ? `${c.title} : ${plural(c.total, 'partie')}, ${formatPercent(scoreOf(c))} des points` : `${c.title} : aucune partie`;
+    return c.total ? t('{when}: {games}, {score} of points', { when: c.title, games: plural(c.total, 'game'), score: formatPercent(scoreOf(c)) }) : t('{when}: no games', { when: c.title });
   }
 }

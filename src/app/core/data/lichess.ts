@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { Game, Profile } from '../models';
 import { LichessGame, fromLichess } from './adapters';
 import type { ImportOptions } from './chesscom';
@@ -15,8 +16,8 @@ export async function importLichess({ profile, openings, signal, onBatch }: Impo
   const player = await fetchRetry(`${API}/user/${user}`, { signal }).then(
     (r) => r.json() as Promise<{ username: string; disabled?: boolean; count?: { all: number } }>,
   );
-  if (player.disabled) throw new ImportError('not-found', 'Ce compte Lichess est fermé.');
-  if (!player.count?.all) throw new ImportError('empty', "Ce joueur n'a encore aucune partie sur Lichess.");
+  if (player.disabled) throw new ImportError('not-found', t('This Lichess account is closed.'));
+  if (!player.count?.all) throw new ImportError('empty', t('This player has no games on Lichess yet.'));
 
   const params = new URLSearchParams({
     max: String(LICHESS_MAX_GAMES),
@@ -68,7 +69,7 @@ export async function* readLines(res: Response): AsyncGenerator<string> {
     }
   } catch (e) {
     if (e instanceof DOMException) throw e;
-    throw new ImportError('network', "La connexion a été coupée pendant l'import. Relancez-le : les parties déjà reçues sont conservées.");
+    throw new ImportError('network', t('The connection dropped during the import. Start it again: games already received are kept.'));
   }
   if (buffer.trim()) yield buffer;
 }

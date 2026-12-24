@@ -162,7 +162,7 @@ export function fromLichess(
     termination: lichessTermination(raw),
     // Lichess donne le classement d'avant la partie.
     rating: (mine.rating ?? 0) + (mine.ratingDiff ?? 0),
-    opponent: other.user?.name ?? (other.aiLevel ? `Stockfish niveau ${other.aiLevel}` : 'Anonyme'),
+    opponent: other.user?.name ?? (other.aiLevel ? `Stockfish level ${other.aiLevel}` : 'Anonymous'),
     opponentRating: other.rating ?? 0,
     moves: raw.moves,
     eco: book.eco,

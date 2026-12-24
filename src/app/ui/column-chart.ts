@@ -1,4 +1,5 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { t } from '../core/i18n';
 import { Bucket, scoreOf } from '../core/stats/stats';
 import { formatPercent, plural } from './format';
 import { hostWidth, niceTicks } from './measure';
@@ -144,14 +145,14 @@ export class ColumnChart {
     if (!c) return null;
     const b = c.bucket;
     return {
-      title: `${b.title} · ${plural(b.total, 'partie')}`,
-      line: b.total ? `${b.win} V, ${b.draw} N, ${b.loss} D · ${formatPercent(scoreOf(b))} des points` : 'Aucune partie',
+      title: `${b.title} · ${plural(b.total, 'game')}`,
+      line: b.total ? t('{win} W, {draw} D, {loss} L · {score} of points', { win: b.win, draw: b.draw, loss: b.loss, score: formatPercent(scoreOf(b)) }) : t('No games'),
       left: Math.max(100, Math.min(this.width() - 100, c.x + c.w / 2)),
     };
   });
 
   protected readonly summary = computed(
-    () => `Nombre de parties. ${this.buckets().map((b) => `${b.title} : ${b.total} (${b.win} V, ${b.draw} N, ${b.loss} D)`).join(' ; ')}`,
+    () => `${t('Number of games')}. ${this.buckets().map((b) => `${b.title}: ${b.total} (${b.win}, ${b.draw}, ${b.loss})`).join('; ')}`,
   );
 }
 

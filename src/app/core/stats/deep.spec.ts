@@ -57,10 +57,10 @@ describe('Labo', () => {
 
   it('croise deux critères et masque les groupes trop petits', () => {
     const games = [...many(4, {}), ...many(4, { color: 'black', outcome: 'loss' }), ...many(5, { opening: 'French Defense', outcome: 'draw' }), game({ opening: 'Bird Opening' })];
-    const { rows, columns, hidden } = crosstab(games, measure('points'), dim('ouverture'), dim('couleur'), 3, ctx);
+    const { rows, columns, hidden } = crosstab(games, measure('points'), dim('opening'), dim('color'), 3, ctx);
     expect(hidden).toBe(1);
-    expect(columns.map((c) => c.label)).toEqual(['Blancs', 'Noirs']);
-    const italian = rows.find((r) => r.slot.label === 'Partie italienne')!;
+    expect(columns.map((c) => c.label)).toEqual(['White', 'Black']);
+    const italian = rows.find((r) => r.slot.label === 'Italian Game')!;
     expect(italian.value).toBe(50);
     expect(italian.cells.map((c) => c.value)).toEqual([100, 0]);
     expect(rows.find((r) => r.slot.key === 'French Defense')!.cells[1].value).toBeNull();
@@ -68,13 +68,13 @@ describe('Labo', () => {
 
   it('garde l’ordre naturel des heures, classe les ouvertures par valeur', () => {
     const at = (h: number, o: Partial<Game> = {}) => game({ date: new Date(2025, 0, 1, h).getTime(), ...o });
-    expect(crosstab([at(20), at(9), at(9)], measure('parties'), dim('heure'), null, 1, ctx).rows.map((r) => r.slot.label)).toEqual(['9 h', '20 h']);
-    expect(crosstab([at(1), at(1, { opening: 'French Defense' }), at(1, { opening: 'French Defense' })], measure('parties'), dim('ouverture'), null, 1, ctx).rows[0].slot.key).toBe('French Defense');
+    expect(crosstab([at(20), at(9), at(9)], measure('games'), dim('hour'), null, 1, ctx).rows.map((r) => r.slot.label)).toEqual(['9\u00a0am', '8\u00a0pm']);
+    expect(crosstab([at(1), at(1, { opening: 'French Defense' }), at(1, { opening: 'French Defense' })], measure('games'), dim('opening'), null, 1, ctx).rows[0].slot.key).toBe('French Defense');
   });
 
   it('chaque mesure et chaque critère supportent une partie incomplète', () => {
     const bare = [game({ gap: undefined, opponentRating: 0, clocks: undefined, accuracy: undefined, moves: 'e4', bookPlies: 0 })];
-    for (const d of DIMENSIONS) for (const m of MEASURES) expect(() => crosstab(bare, m, d, dim('couleur'), 1, ctx)).not.toThrow();
+    for (const d of DIMENSIONS) for (const m of MEASURES) expect(() => crosstab(bare, m, d, dim('color'), 1, ctx)).not.toThrow();
   });
 });
 
@@ -93,7 +93,7 @@ describe('fiche d’ouverture', () => {
   it('cumule les points face à l’attendu', () => {
     const t = (d: number) => new Date(2025, 0, d).getTime();
     expect(balance([game({ date: t(3), outcome: 'loss' }), game({ date: t(1) }), game({ date: t(2) })]).map((p) => p.value)).toEqual([0.5, 1, 0.5]);
-    expect(quarters([game({ date: t(3) }), game({ date: new Date(2025, 6, 1).getTime() })]).map((q) => q.label)).toEqual(['juil. – sept. 2025', 'janv. – mars 2025']);
+    expect(quarters([game({ date: t(3) }), game({ date: new Date(2025, 6, 1).getTime() })]).map((q) => q.label)).toEqual(['Jul – Sep 2025', 'Jan – Mar 2025']);
   });
 
   it('dit qui quitte le livre', () => {

@@ -1,6 +1,7 @@
-import { familyFr, openingFamily, openingFr } from '../chess/openings';
+import { hour, labels, month, t, weekday } from '../i18n';
+import { familyName, openingFamily, openingName } from '../chess/openings';
 import { Game, TERMINATION_LABELS, TIME_CLASSES, TIME_CLASS_LABELS } from '../models';
-import { SessionFact, castling, clockShare, sansOf } from './facts';
+import { Castling, SessionFact, castling, clockShare, sansOf } from './facts';
 import { overPerformance, scoreOf, tally } from './stats';
 import { performanceRating } from './verdict';
 
@@ -21,15 +22,15 @@ export interface Slot {
 
 export interface Dimension {
   key: string;
-  /** Se lit après « par ». */
+  /** À traduire à l'affichage, comme `group` et `help`. */
   label: string;
-  group: 'Ouverture' | 'Moment' | 'Adversaire' | 'Déroulement';
+  group: 'Opening' | 'Time' | 'Opponent' | 'Course of play';
   slot: (g: Game, ctx: CubeContext) => Slot | null;
 }
 
-const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-const CASTLING = { short: 'Petit roque', long: 'Grand roque', none: 'Pas de roque' };
+const CASTLING = labels({ short: 'Short castling', long: 'Long castling', none: 'No castling' });
+
+const AFTER = labels({ win: 'After a win', draw: 'After a draw', loss: 'After a loss' });
 
 const band = (value: number, size: number, format: (from: number) => string): Slot => {
   const from = Math.floor(value / size) * size;
@@ -39,67 +40,71 @@ const steps = (value: number, list: readonly [max: number, label: string][]): Sl
   const i = list.findIndex(([max]) => value <= max);
   return { key: String(i), label: list[i][1], order: i };
 };
+const side = (c: Castling): Slot => ({ key: c, label: CASTLING[c] });
 const text = (label: string): Slot => ({ key: label, label });
 
 export const DIMENSIONS: readonly Dimension[] = [
-  { key: 'ouverture', label: 'ouverture', group: 'Ouverture', slot: (g) => ({ key: openingFamily(g.opening), label: familyFr(g.opening) }) },
-  { key: 'variante', label: 'variante', group: 'Ouverture', slot: (g) => ({ key: g.opening, label: openingFr(g.opening) }) },
-  { key: 'couleur', label: 'couleur', group: 'Ouverture', slot: (g) => text(g.color === 'white' ? 'Blancs' : 'Noirs') },
-  { key: 'premier', label: 'premier coup des Blancs', group: 'Ouverture', slot: (g) => text(`1. ${sansOf(g)[0]}`) },
+  { key: 'opening', label: 'Opening', group: 'Opening', slot: (g) => ({ key: openingFamily(g.opening), label: familyName(g.opening) }) },
+  { key: 'variation', label: 'Variation', group: 'Opening', slot: (g) => ({ key: g.opening, label: openingName(g.opening) }) },
+  { key: 'color', label: 'Color', group: 'Opening', slot: (g) => ({ key: g.color, label: g.color === 'white' ? t('White') : t('Black') }) },
+  { key: 'first', label: 'White\'s first move', group: 'Opening', slot: (g) => text(`1. ${sansOf(g)[0]}`) },
   {
-    key: 'theorie',
-    label: 'longueur du livre',
-    group: 'Ouverture',
-    slot: (g) => steps(g.bookPlies / 2, [[1, "1 coup au plus"], [2, '2 coups'], [3, '3 coups'], [4, '4 coups'], [6, '5 à 6 coups'], [99, '7 coups et plus']]),
+    key: 'book',
+    label: 'Moves in book',
+    group: 'Opening',
+    slot: (g) => steps(g.bookPlies / 2, [[1, t('1 move at most')], [2, t('2 moves')], [3, t('3 moves')], [4, t('4 moves')], [6, t('5 to 6 moves')], [99, t('7 moves or more')]]),
   },
-  { key: 'cadence', label: 'cadence', group: 'Moment', slot: (g) => ({ ...text(TIME_CLASS_LABELS[g.timeClass]), order: TIME_CLASSES.indexOf(g.timeClass) }) },
-  { key: 'annee', label: 'année', group: 'Moment', slot: (g) => band(new Date(g.date).getFullYear(), 1, String) },
+  { key: 'timecontrol', label: 'Time control', group: 'Time', slot: (g) => ({ key: g.timeClass, label: TIME_CLASS_LABELS[g.timeClass], order: TIME_CLASSES.indexOf(g.timeClass) }) },
+  { key: 'year', label: 'Year', group: 'Time', slot: (g) => band(new Date(g.date).getFullYear(), 1, String) },
   {
-    key: 'mois',
-    label: 'mois',
-    group: 'Moment',
+    key: 'month',
+    label: 'Month',
+    group: 'Time',
     slot: (g) => {
       const d = new Date(g.date);
       const k = d.getFullYear() * 12 + d.getMonth();
-      return { key: String(k), label: `${MONTHS[d.getMonth()]} ${d.getFullYear()}`, order: k };
+      return { key: String(k), label: `${month(d.getMonth())} ${d.getFullYear()}`, order: k };
     },
   },
-  { key: 'jour', label: 'jour de la semaine', group: 'Moment', slot: (g) => ({ ...text(DAYS[new Date(g.date).getDay()]), order: (new Date(g.date).getDay() + 6) % 7 }) },
-  { key: 'heure', label: 'heure', group: 'Moment', slot: (g) => band(new Date(g.date).getHours(), 1, (h) => `${h} h`) },
+  { key: 'weekday', label: 'Day of the week', group: 'Time', slot: (g) => {
+      const day = (new Date(g.date).getDay() + 6) % 7;
+      return { key: String(day), label: weekday(day), order: day };
+    } },
+  { key: 'hour', label: 'Time of day', group: 'Time', slot: (g) => band(new Date(g.date).getHours(), 1, hour) },
   {
-    key: 'seance',
-    label: 'rang dans la séance',
-    group: 'Moment',
-    slot: (g, c) => steps(c.sessions.get(g.id)?.rank ?? 1, [[1, '1re partie'], [2, '2e partie'], [3, '3e partie'], [5, '4e et 5e'], [8, '6e à 8e'], [1e9, '9e et au-delà']]),
+    key: 'session',
+    label: 'Game of the session',
+    group: 'Time',
+    slot: (g, c) => steps(c.sessions.get(g.id)?.rank ?? 1, [[1, t('1st game')], [2, t('2nd game')], [3, t('3rd game')], [5, t('4th and 5th')], [8, t('6th to 8th')], [1e9, t('9th and later')]]),
   },
   {
-    key: 'avant',
-    label: 'résultat précédent',
-    group: 'Moment',
+    key: 'previous',
+    label: 'Previous result',
+    group: 'Time',
     slot: (g, c) => {
       const p = c.sessions.get(g.id)?.previous ?? null;
-      return p === null ? { key: 'debut', label: 'Début de séance', order: 0 } : { key: p, label: { win: 'Après une victoire', draw: 'Après une nulle', loss: 'Après une défaite' }[p], order: 1 };
+      return p === null ? { key: 'start', label: t('Start of a session'), order: 0 } : { key: p, label: AFTER[p], order: 1 };
     },
   },
   {
-    key: 'ecart',
-    label: 'écart de classement',
-    group: 'Adversaire',
+    key: 'gap',
+    label: 'Rating gap',
+    group: 'Opponent',
     slot: (g) =>
       g.gap === undefined
         ? null
-        : steps(g.gap, [[-100, 'Bien plus faible (−100)'], [-25, 'Plus faible'], [24, 'Même niveau (±24)'], [99, 'Plus fort'], [1e9, 'Bien plus fort (+100)']]),
+        : steps(g.gap, [[-100, t('Much weaker (−100)')], [-25, t('Weaker')], [24, t('Same level (±24)')], [99, t('Stronger')], [1e9, t('Much stronger (+100)')]]),
   },
-  { key: 'niveau', label: "niveau de l'adversaire", group: 'Adversaire', slot: (g) => (g.opponentRating ? band(g.opponentRating, 100, (f) => `${f} à ${f + 99}`) : null) },
-  { key: 'fin', label: 'fin de partie', group: 'Déroulement', slot: (g) => text(TERMINATION_LABELS[g.termination]) },
+  { key: 'level', label: 'Opponent\'s rating', group: 'Opponent', slot: (g) => (g.opponentRating ? band(g.opponentRating, 100, (f) => t('{from} to {to}', { from: f, to: f + 99 })) : null) },
+  { key: 'ending', label: 'How it ended', group: 'Course of play', slot: (g) => ({ key: g.termination, label: TERMINATION_LABELS[g.termination] }) },
   {
-    key: 'duree',
-    label: 'durée',
-    group: 'Déroulement',
-    slot: (g) => steps(Math.ceil(sansOf(g).length / 2), [[15, '15 coups au plus'], [25, '16 à 25 coups'], [35, '26 à 35 coups'], [50, '36 à 50 coups'], [1e9, 'Plus de 50 coups']]),
+    key: 'length',
+    label: 'Game length',
+    group: 'Course of play',
+    slot: (g) => steps(Math.ceil(sansOf(g).length / 2), [[15, t('15 moves at most')], [25, t('16 to 25 moves')], [35, t('26 to 35 moves')], [50, t('36 to 50 moves')], [1e9, t('Over 50 moves')]]),
   },
-  { key: 'roque', label: 'votre roque', group: 'Déroulement', slot: (g) => text(CASTLING[castling(g, g.color)]) },
-  { key: 'roqueadv', label: 'roque adverse', group: 'Déroulement', slot: (g) => text(CASTLING[castling(g, g.color === 'white' ? 'black' : 'white')]) },
+  { key: 'castling', label: 'Your castling', group: 'Course of play', slot: (g) => side(castling(g, g.color)) },
+  { key: 'oppcastling', label: 'Opponent\'s castling', group: 'Course of play', slot: (g) => side(castling(g, g.color === 'white' ? 'black' : 'white')) },
 ];
 
 export interface Measure {
@@ -119,29 +124,29 @@ const average = (values: readonly (number | null | undefined)[]): number | null 
 };
 
 export const MEASURES: readonly Measure[] = [
-  { key: 'points', label: 'les points marqués', format: 'percent', help: 'Une victoire vaut 1, une nulle ½.', of: (g) => scoreOf(tally(g)) },
+  { key: 'points', label: 'Points scored', format: 'percent', help: 'A win counts 1, a draw ½.', of: (g) => scoreOf(tally(g)) },
   {
-    key: 'ecart',
-    label: "l'écart au score attendu",
+    key: 'gap',
+    label: 'Score vs expected',
     format: 'signed',
-    help: "Points marqués, moins ceux que prédit l'écart de classement.",
+    help: 'Points scored, minus what the rating gap predicts.',
     of: (g) => {
       const p = overPerformance(g);
       return p.n ? p.delta : null;
     },
   },
-  { key: 'parties', label: 'le nombre de parties', format: 'number', help: 'Parties jouées.', of: (g) => g.length },
-  { key: 'performance', label: 'la performance Elo', format: 'number', help: 'Le niveau auquel correspondent vos résultats.', of: performanceRating },
-  { key: 'victoires', label: 'le taux de victoire', format: 'percent', help: 'Sans compter les nulles.', of: (g) => share(g, (x) => x.outcome === 'win') },
-  { key: 'nulles', label: 'le taux de nulles', format: 'percent', help: 'Parties nulles.', of: (g) => share(g, (x) => x.outcome === 'draw') },
-  { key: 'defaites', label: 'le taux de défaite', format: 'percent', help: 'Parties perdues.', of: (g) => share(g, (x) => x.outcome === 'loss') },
-  { key: 'mats', label: 'les victoires par mat', format: 'percent', help: 'Parmi toutes les parties.', of: (g) => share(g, (x) => x.outcome === 'win' && x.termination === 'checkmate') },
-  { key: 'temps', label: 'les défaites au temps', format: 'percent', help: 'Parmi toutes les parties.', of: (g) => share(g, (x) => x.outcome === 'loss' && x.termination === 'timeout') },
-  { key: 'pendule', label: 'le temps restant au 20e coup', format: 'percent', help: 'Part de votre temps de départ.', of: (g) => average(g.map((x) => clockShare(x, x.color, 20))) },
-  { key: 'coups', label: 'la durée moyenne', format: 'decimal', help: 'En coups.', of: (g) => average(g.map((x) => Math.ceil(sansOf(x).length / 2))) },
-  { key: 'theorie', label: 'les coups dans le livre', format: 'decimal', help: "Coups joués avant de quitter les positions d'ouverture répertoriées.", of: (g) => average(g.map((x) => x.bookPlies / 2)) },
-  { key: 'precision', label: 'la précision', format: 'percent', help: 'Donnée par la plateforme, quand elle existe.', of: (g) => average(g.map((x) => x.accuracy)) },
-  { key: 'adversaire', label: "le niveau moyen de l'adversaire", format: 'number', help: 'Classement Elo moyen.', of: (g) => average(g.map((x) => x.opponentRating || null)) },
+  { key: 'games', label: 'Number of games', format: 'number', help: 'Games played.', of: (g) => g.length },
+  { key: 'performance', label: 'Elo performance', format: 'number', help: 'The rating your results are worth.', of: performanceRating },
+  { key: 'wins', label: 'Win rate', format: 'percent', help: 'Draws not included.', of: (g) => share(g, (x) => x.outcome === 'win') },
+  { key: 'draws', label: 'Draw rate', format: 'percent', help: 'Drawn games.', of: (g) => share(g, (x) => x.outcome === 'draw') },
+  { key: 'losses', label: 'Loss rate', format: 'percent', help: 'Lost games.', of: (g) => share(g, (x) => x.outcome === 'loss') },
+  { key: 'mates', label: 'Wins by checkmate', format: 'percent', help: 'Out of all games.', of: (g) => share(g, (x) => x.outcome === 'win' && x.termination === 'checkmate') },
+  { key: 'flags', label: 'Losses on time', format: 'percent', help: 'Out of all games.', of: (g) => share(g, (x) => x.outcome === 'loss' && x.termination === 'timeout') },
+  { key: 'clock', label: 'Time left at move 20', format: 'percent', help: 'Share of your starting time.', of: (g) => average(g.map((x) => clockShare(x, x.color, 20))) },
+  { key: 'length', label: 'Average length', format: 'decimal', help: 'In moves.', of: (g) => average(g.map((x) => Math.ceil(sansOf(x).length / 2))) },
+  { key: 'book', label: 'Moves in the book', format: 'decimal', help: 'Moves played before leaving named opening positions.', of: (g) => average(g.map((x) => x.bookPlies / 2)) },
+  { key: 'accuracy', label: 'Accuracy', format: 'percent', help: 'As given by the platform, when available.', of: (g) => average(g.map((x) => x.accuracy)) },
+  { key: 'opponent', label: 'Average opponent rating', format: 'number', help: 'Average Elo rating.', of: (g) => average(g.map((x) => x.opponentRating || null)) },
 ];
 
 export interface CubeCell {

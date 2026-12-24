@@ -1,3 +1,4 @@
+import { labels } from '../i18n';
 import type { Color } from '../models';
 
 export interface Puzzle {
@@ -97,33 +98,33 @@ export function decode(file: PuzzleFile, tag: (name: string) => string): Puzzle[
 }
 
 /** Seuls ces thèmes disent quelque chose de la tactique ; les autres décrivent la longueur ou l'origine. */
-export const THEME_LABELS: Record<string, string> = {
-  mateIn1: 'Mat en 1',
-  mateIn2: 'Mat en 2',
-  mateIn3: 'Mat en 3',
-  fork: 'Fourchette',
-  pin: 'Clouage',
-  skewer: 'Enfilade',
-  discoveredAttack: 'Attaque à la découverte',
-  doubleCheck: 'Double échec',
-  hangingPiece: 'Pièce en prise',
-  trappedPiece: 'Pièce enfermée',
+export const THEME_LABELS: Record<string, string> = labels({
+  mateIn1: 'Mate in 1',
+  mateIn2: 'Mate in 2',
+  mateIn3: 'Mate in 3',
+  fork: 'Fork',
+  pin: 'Pin',
+  skewer: 'Skewer',
+  discoveredAttack: 'Discovered attack',
+  doubleCheck: 'Double check',
+  hangingPiece: 'Hanging piece',
+  trappedPiece: 'Trapped piece',
   sacrifice: 'Sacrifice',
-  deflection: 'Déviation',
+  deflection: 'Deflection',
   attraction: 'Attraction',
-  intermezzo: 'Coup intermédiaire',
-  capturingDefender: 'Élimination du défenseur',
-  clearance: 'Dégagement',
-  defensiveMove: 'Coup défensif',
-  quietMove: 'Coup tranquille',
-  kingsideAttack: "Attaque à l'aile roi",
-  queensideAttack: "Attaque à l'aile dame",
-  attackingF2F7: 'Attaque sur f2 ou f7',
-  exposedKing: 'Roi exposé',
-  backRankMate: 'Mat du couloir',
-  smotheredMate: "Mat à l'étouffée",
-  advancedPawn: 'Pion avancé',
-};
+  intermezzo: 'Intermezzo',
+  capturingDefender: 'Capturing the defender',
+  clearance: 'Clearance',
+  defensiveMove: 'Defensive move',
+  quietMove: 'Quiet move',
+  kingsideAttack: 'Kingside attack',
+  queensideAttack: 'Queenside attack',
+  attackingF2F7: 'Attack on f2 or f7',
+  exposedKing: 'Exposed king',
+  backRankMate: 'Back-rank mate',
+  smotheredMate: 'Smothered mate',
+  advancedPawn: 'Advanced pawn',
+});
 
 export interface Exercise {
   puzzle: Puzzle;

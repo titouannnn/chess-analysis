@@ -1,27 +1,43 @@
+import { decimal, lang, locale, t } from '../core/i18n';
 import type { Game, TimeClass } from '../core/models';
 
-const DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
-const DATE_LONG = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-const NUMBER = new Intl.NumberFormat('fr-FR');
+/** Un formateur par langue, créé une seule fois : en construire un coûte cher. */
+function perLocale<F>(create: (locale: string) => F): () => F {
+  const cache = new Map<string, F>();
+  return () => {
+    const key = locale();
+    let f = cache.get(key);
+    if (!f) cache.set(key, (f = create(key)));
+    return f;
+  };
+}
 
-export const formatDate = (ms: number): string => DATE.format(ms);
-export const formatDateLong = (ms: number): string => DATE_LONG.format(ms);
-export const formatNumber = (n: number): string => NUMBER.format(n);
-export const formatPercent = (n: number): string => `${Math.round(n)}\u202f%`;
+const date = perLocale((l) => new Intl.DateTimeFormat(l, { day: 'numeric', month: 'short', year: 'numeric' }));
+const dateLong = perLocale((l) => new Intl.DateTimeFormat(l, { day: 'numeric', month: 'long', year: 'numeric' }));
+const day = perLocale((l) => new Intl.DateTimeFormat(l, { day: 'numeric', month: 'short' }));
+const number = perLocale((l) => new Intl.NumberFormat(l));
+
+export const formatDate = (ms: number): string => date().format(ms);
+export const formatDateLong = (ms: number): string => dateLong().format(ms);
+export const formatDay = (d: number | Date): string => day().format(d);
+export const formatNumber = (n: number): string => number().format(n);
+export const formatPercent = (n: number): string => (lang() === 'fr' ? `${Math.round(n)}\u202f%` : `${Math.round(n)}%`);
 export function signed(n: number): string {
   const v = Math.round(n);
-  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${NUMBER.format(Math.abs(v))}`;
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${formatNumber(Math.abs(v))}`;
 }
-export const plural = (n: number, word: string, many = `${word}s`): string => `${NUMBER.format(n)} ${n > 1 ? many : word}`;
+/** « 3 games », « 3 parties ». Le mot anglais sert de clé ; zéro est au singulier en français seulement. */
+export const plural = (n: number, word: string, many = `${word}s`): string =>
+  `${formatNumber(n)} ${t(n === 1 || (n === 0 && lang() === 'fr') ? word : many)}`;
 
-/** « 600 » → « 10 min », « 180+2 » → « 3+2 », « 1/86400 » → « 1 jour » */
+/** « 600 » → « 10 min », « 180+2 » → « 3+2 », « 1/86400 » → « 1 day » */
 export function formatTimeControl(tc: string): string {
   const daily = /^1\/(\d+)$/.exec(tc);
-  if (daily) return plural(Math.round(+daily[1] / 86400), 'jour');
+  if (daily) return plural(Math.round(+daily[1] / 86400), 'day');
   const [base, inc] = tc.split('+').map(Number);
   if (!Number.isFinite(base)) return '';
   const min = base / 60;
-  const text = min === 0.5 ? '½' : min === 0.25 ? '¼' : Number.isInteger(min) ? String(min) : min.toFixed(1).replace('.', ',');
+  const text = min === 0.5 ? '½' : min === 0.25 ? '¼' : Number.isInteger(min) ? String(min) : decimal(min);
   return inc ? `${text}+${inc}` : `${text} min`;
 }
 

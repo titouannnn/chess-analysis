@@ -1,13 +1,15 @@
+import { Lang, lang, setLang } from './i18n';
 import { Injectable, computed, effect, signal } from '@angular/core';
 import { sanFr } from './chess/position';
 import type { AnalysisLevel } from './engine/analysis.service';
 
 export type Theme = 'system' | 'light' | 'dark';
-export type Notation = 'fr' | 'en';
+export type Notation = Lang;
 /** « geo » : jeu géométrique inspiré du Bauhaus. */
 export type Pieces = 'classic' | 'geo';
 
 interface Settings {
+  lang: Lang;
   theme: Theme;
   notation: Notation;
   level: AnalysisLevel;
@@ -35,8 +37,9 @@ export function writeJson(key: string, value: unknown): void {
 
 @Injectable({ providedIn: 'root' })
 export class SettingsStore {
-  private readonly state = signal<Settings>({ theme: 'system', notation: 'fr', level: 'standard', pieces: 'classic', ...readJson<Partial<Settings>>(KEY, {}) });
+  private readonly state = signal<Settings>({ lang: 'en', theme: 'system', notation: 'en', level: 'standard', pieces: 'classic', ...readJson<Partial<Settings>>(KEY, {}) });
 
+  readonly lang = computed(() => this.state().lang);
   readonly theme = computed(() => this.state().theme);
   readonly notation = computed(() => this.state().notation);
   readonly level = computed(() => this.state().level);
@@ -48,8 +51,17 @@ export class SettingsStore {
     effect(() => {
       writeJson(KEY, this.state());
     });
+    effect(() => {
+      document.documentElement.lang = lang();
+    });
     effect(() => document.documentElement.classList.toggle('dark', this.dark()));
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => this.systemDark.set(e.matches));
+  }
+
+  /** Change la langue du site, et la notation des coups avec elle. */
+  async setLang(next: Lang): Promise<void> {
+    await setLang(next);
+    this.set({ lang: next, notation: next });
   }
 
   set(patch: Partial<Settings>): void {

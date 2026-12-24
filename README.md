@@ -5,38 +5,38 @@
 <h1 align="center">Chess Analysis</h1>
 
 <p align="center">
-  Voyez ce que vos parties disent de votre jeu.<br />
-  Importez Chess.com ou Lichess, repérez ce qui coince, travaillez-le.
+  See what your games say about your chess.<br />
+  Import from Chess.com or Lichess, find what costs you points, work on it.
 </p>
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/demo.webp" width="960" alt="Visite du site : import d'un pseudo, tableau de bord, arbre des ouvertures, fiche, Labo et analyse d'une partie" /></a>
+  <a href="docs/demo.mp4"><img src="docs/demo.webp" width="960" alt="Tour of the site: entering a username, dashboard, opening tree, opening report, Lab and game analysis" /></a>
 </p>
 
-<p align="center"><a href="docs/demo.mp4">Voir la vidéo avec le son</a></p>
+<p align="center"><a href="docs/demo.mp4">Watch the video with sound</a></p>
 
-Tout se passe dans le navigateur : pas de compte, pas de serveur. Les parties sont enregistrées sur l'appareil et Stockfish y tourne aussi.
+Everything happens in the browser: no account, no server. Games are stored on your device, and Stockfish runs there too. The site is in English and French.
 
-## Ce que fait le site
+## What it does
 
-- **Tableau de bord** : votre classement, vos résultats, ce qui est à travailler et ce qui marche. Les onglets donnent le détail : activité, adversaires, horaires, séances, pendule, déroulement.
-- **Ouvertures** : votre répertoire sur l'échiquier et en arbre. La hauteur d'une case dit la fréquence du coup, sa couleur dit s'il vous réussit.
-- **Fiche d'ouverture** : performance Elo, variantes, sortie du livre, erreurs qui reviennent avec le bon coup, progression, adversaires, pendule, roque, durée, parties.
-- **Labo** : 14 mesures à croiser avec 18 critères. L'adresse garde la question, vous pouvez la partager.
-- **Analyse** : Stockfish 19, courbe d'avantage, précision, variantes, import PGN et FEN, moteur en direct, rejeu des erreurs.
-- **Puzzles** : 2 174 puzzles à votre niveau, par thème ou par ouverture, et vos propres erreurs en exercices.
+- **Dashboard**: your rating, your results, what to work on and what goes well. Tabs give the detail: activity, opponents, schedule, sessions, clock, course of play.
+- **Openings**: your repertoire on the board and as a tree. The height of a block tells how often a move is played, its color tells whether it works for you.
+- **Opening report**: Elo performance, variations, where you leave the book, recurring mistakes with the right move, progress, opponents, clock, castling, length, games.
+- **Lab**: 14 measures to cross with 18 criteria. The address keeps the question, so you can share it.
+- **Analysis**: Stockfish 19, advantage chart, accuracy, variations, PGN and FEN import, live engine, replay of your mistakes.
+- **Puzzles**: 2,174 puzzles at your level, by theme or by opening, and your own mistakes turned into exercises.
 
-Les résultats portent la notation des échecs : `!!` et `!` au-dessus de ce que prédit l'écart de classement, `?` et `??` en dessous, `=` conforme, `∞` trop peu de parties pour juger.
+Results use chess annotation: `!!` and `!` above what the rating gap predicts, `?` and `??` below, `=` as expected, `∞` too few games to tell.
 
-| Tableau de bord | Ouvertures | Analyse |
+| Dashboard | Openings | Analysis |
 | --- | --- | --- |
-| ![Tableau de bord](docs/bilan.webp) | ![Répertoire d'ouvertures](docs/ouvertures.webp) | ![Analyse d'une partie](docs/analyse.webp) |
+| ![Dashboard](docs/dashboard.webp) | ![Opening repertoire](docs/openings.webp) | ![Game analysis](docs/analysis.webp) |
 
-`Ctrl K` ouvre la recherche partout. Raccourcis de la page d'analyse : `←` `→` pour les coups, `↑` `↓` pour le début et la fin, `F` pour retourner l'échiquier, `M` pour le moteur.
+`Ctrl K` opens search anywhere. Shortcuts on the analysis page: `←` `→` for moves, `↑` `↓` for start and end, `F` to flip the board, `M` for the engine.
 
-## Lancer le projet
+## Run it
 
-Il faut Node.js 22.22.3 ou plus récent.
+You need Node.js 22.22.3 or later.
 
 ```bash
 npm install
@@ -46,53 +46,58 @@ npm install
 npm start
 ```
 
-Le site est alors sur `http://localhost:4200`. « Essayer avec un joueur de démonstration » fonctionne sans réseau.
+The site is then at `http://localhost:4200`. "Try it with a demo player" works offline.
 
-| Commande | Rôle |
+| Command | What it does |
 | --- | --- |
-| `npm run build` | Version de production dans `dist/chess-analysis/browser` |
-| `npm test` | Tests unitaires |
-| `npm run e2e` | Tests de bout en bout (`npx playwright install chromium` la première fois) |
+| `npm run build` | Production build in `dist/chess-analysis/browser` |
+| `npm test` | Unit tests |
+| `npm run e2e` | End-to-end tests (`npx playwright install chromium` the first time) |
 
-### Mise en ligne
+### Deploy
 
-N'importe quel hébergement de fichiers statiques convient, sans en-tête particulier. Il doit seulement renvoyer `index.html` pour les adresses inconnues, car le routage se fait dans le navigateur.
+Any static file host works, with no special headers. It only has to return `index.html` for unknown addresses, because routing happens in the browser.
 
-## Organisation du code
+## How the code is organized
 
 ```
 src/app/
-  core/       logique sans interface, testée à part
-    chess/    PGN, positions, arbre de coups, ouvertures
-    data/     API Chess.com et Lichess, IndexedDB
-    engine/   Stockfish, évaluation et classement des coups
-    puzzles/  choix des puzzles et progression
-    stats/    statistiques et constats
-  ui/         échiquier, graphiques, composants propres au site
-  features/   une page par dossier
-src/ui/       composants shadcn (portage Angular spartan/ui, style Vega), copiés et modifiables
-src/styles/   thème clair et sombre, échiquier, pièces
+  core/       logic without UI, tested on its own
+    chess/    PGN, positions, move tree, openings
+    data/     Chess.com and Lichess APIs, IndexedDB
+    engine/   Stockfish, evaluation, move classification
+    puzzles/  puzzle selection and progress
+    stats/    statistics and findings
+    i18n.ts   language, and fr.ts for the French text
+  ui/         board, charts, components specific to the site
+  features/   one folder per page
+src/ui/       shadcn components (spartan/ui, the Angular port, Vega style), copied in and editable
+src/styles/   light and dark theme, board, pieces
 public/
-  data/       ouvertures, puzzles, parties de démonstration
+  data/       openings, puzzles, demo games
   engine/     Stockfish 19 lite (WebAssembly)
-e2e/          tests Playwright et réponses d'API enregistrées
-scripts/      génération des fichiers de public/data
+e2e/          Playwright tests and recorded API responses
+scripts/      generates the files in public/data
 ```
 
-## À savoir
+### Languages
 
-- **Classements Chess.com.** L'API donne le classement d'*après* la partie, si bien qu'un adversaire battu paraît toujours plus faible. L'écart d'avant la partie est reconstitué avant de calculer le score attendu.
-- **Livre d'ouvertures.** Il ne contient que les positions qui portent un nom : un coup « après la sortie du livre » peut très bien être de la théorie.
-- **Précision.** Elle suit la méthode publiée par Lichess. Elle peut différer de celle des sites, qui analysent plus profondément ou avec une autre formule.
-- **Lichess** limite le débit sans compte : le premier import prend les 1 500 parties les plus récentes. Lichess ne dit pas non plus pourquoi une partie est nulle (accord, répétition ou 50 coups) : ces nulles sont comptées comme « Accord mutuel ».
-- Seules les parties d'échecs classiques sont importées, sans les variantes.
+English text is written directly in the code, as `t('Best streak')`. French comes from `src/app/core/fr.ts`, loaded only when needed. A test fails when a sentence has no French translation.
+
+## Good to know
+
+- **Chess.com ratings.** The API gives the rating *after* the game, so an opponent you beat always looks weaker. The gap before the game is rebuilt before computing the expected score.
+- **Opening book.** It only holds positions that have a name: a move "out of book" may well be theory.
+- **Accuracy.** It follows the method published by Lichess. It can differ from what the sites show, since they search deeper or use another formula.
+- **Lichess** limits speed without an account: the first import takes the 1,500 most recent games. Lichess does not say why a game was drawn either (agreement, repetition or 50 moves), so those draws count as "Agreement".
+- Only standard chess games are imported, not variants.
 
 ## Interface
 
-Les composants viennent de [spartan/ui](https://www.spartan.ng), le portage de shadcn/ui pour Angular. Comme avec shadcn, leur code est dans le dépôt (`src/ui`). Les couleurs sont les variables habituelles de shadcn, dans `src/styles/theme.css`.
+Components come from [spartan/ui](https://www.spartan.ng), the Angular port of shadcn/ui. As with shadcn, their code lives in the repository (`src/ui`). Colors are the usual shadcn variables, in `src/styles/theme.css`.
 
-Pour en ajouter un, `components.json` est déjà réglé. L'outil installe Nx : lancez-le dans une copie du projet, puis reprenez le dossier généré.
+To add one, `components.json` is already set up. The tool installs Nx: run it in a copy of the project, then bring back the generated folder.
 
-## Licences
+## Licenses
 
-Le code de ce dépôt est sous licence MIT (voir `LICENSE`). Il utilise des composants sous **GPL-3.0** : [Stockfish.js](https://github.com/nmrugg/stockfish.js), [chessground](https://github.com/lichess-org/chessground) et [chessops](https://github.com/niklasf/chessops). Une version compilée du site les contient et se distribue donc aux conditions de la GPL-3.0. Les puzzles et les noms d'ouvertures viennent de Lichess (CC0).
+The code in this repository is under the MIT license (see `LICENSE`). It uses components under **GPL-3.0**: [Stockfish.js](https://github.com/nmrugg/stockfish.js), [chessground](https://github.com/lichess-org/chessground) and [chessops](https://github.com/niklasf/chessops). A compiled version of the site contains them, and is therefore distributed under the terms of GPL-3.0. Puzzles and opening names come from Lichess (CC0).

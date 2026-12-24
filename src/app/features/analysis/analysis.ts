@@ -4,7 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
-import { OpeningClassifier, openingFr } from '../../core/chess/openings';
+import { t } from '../../core/i18n';
+import { OpeningClassifier, openingName } from '../../core/chess/openings';
 import { INITIAL_FEN, boardInfo, playUci, pvToSans } from '../../core/chess/position';
 import { MoveTree, PgnError, TreeNode, colorOfPly, moveNumber, readNotation } from '../../core/chess/tree';
 import { OpeningsService } from '../../core/data/openings.service';
@@ -55,9 +56,10 @@ const FINE: readonly MoveClass[] = ['book', 'best', 'excellent'];
   host: { '(window:keydown)': 'onKey($event)' },
 })
 export class Analysis {
+  protected readonly t = t;
   readonly gameId = input<string>();
-  /** Suite de coups venue de l'explorateur : ?coups=e4 e5 Nf3 */
-  readonly coups = input<string>();
+  /** Suite de coups venue de l'explorateur : ?moves=e4 e5 Nf3 */
+  readonly startMoves = input<string>(undefined, { alias: 'moves' });
 
   protected readonly library = inject(LibraryStore);
   protected readonly settings = inject(SettingsStore);
@@ -107,7 +109,7 @@ export class Analysis {
     const line: string[] = [];
     for (let n = this.node(); n.parent; n = n.parent) line.unshift(n.san);
     const match = book.classify(line.length ? line : this.mainline().map((m) => m.san));
-    return match.plies ? { eco: match.eco, name: openingFr(match.name) } : null;
+    return match.plies ? { eco: match.eco, name: openingName(match.name) } : null;
   });
   protected readonly clocks = computed(() => {
     const clocks = this.game()?.clocks;
@@ -249,10 +251,10 @@ export class Analysis {
     let opened: string | undefined;
     effect(() => {
       const id = this.gameId();
-      const coups = this.coups();
+      const moves = this.startMoves();
       const games = this.library.games();
       untracked(() => {
-        const wanted = id ?? (coups ? `coups:${coups}` : '');
+        const wanted = id ?? (moves ? `moves:${moves}` : '');
         if (wanted === opened) return;
         if (id) {
           const game = games.find((g) => g.id === id);
@@ -262,8 +264,8 @@ export class Analysis {
           } else void this.library.restore().then(() => this.missing.set(!this.library.find(id)));
         } else {
           opened = wanted;
-          this.load(coups ? MoveTree.fromSans(coups.split(' ')) : new MoveTree(), null, null);
-          if (coups) this.select(this.mainline().at(-1) ?? this.tree().root);
+          this.load(moves ? MoveTree.fromSans(moves.split(' ')) : new MoveTree(), null, null);
+          if (moves) this.select(this.mainline().at(-1) ?? this.tree().root);
         }
       });
     });
@@ -295,7 +297,7 @@ export class Analysis {
   /* ---------- Chargement ---------- */
 
   private openGame(g: Game): void {
-    const mine = this.library.profile()?.username ?? 'Vous';
+    const mine = this.library.profile()?.username ?? t('You');
     const white = g.color === 'white';
     const result = g.outcome === 'draw' ? '½-½' : (g.outcome === 'win') === white ? '1-0' : '0-1';
     this.load(
@@ -337,7 +339,7 @@ export class Analysis {
       else this.engineOn.set(true);
     } catch (e) {
       if (!(e instanceof PgnError)) console.error(e);
-      this.importError.set(e instanceof PgnError ? e.message : 'Ce texte est illisible.');
+      this.importError.set(e instanceof PgnError ? e.message : t('This text cannot be read.'));
     }
   }
 
@@ -351,7 +353,7 @@ export class Analysis {
   }
 
   protected newBoard(): void {
-    if (this.gameId() || this.coups()) void this.router.navigate(['/analyse']);
+    if (this.gameId() || this.startMoves()) void this.router.navigate(['/analysis']);
     else this.load(new MoveTree(), null, null);
     this.importing.set(false);
   }
@@ -370,7 +372,7 @@ export class Analysis {
       );
       if (this.tree() === tree) this.report.set(report);
     } catch {
-      if (!abort.signal.aborted) this.analysisError.set("L'analyse a échoué. Rechargez la page, puis réessayez.");
+      if (!abort.signal.aborted) this.analysisError.set(t('The analysis failed. Reload the page, then try again.'));
     } finally {
       if (this.abort === abort) this.progress.set(null);
     }
@@ -493,7 +495,7 @@ export class Analysis {
       setTimeout(() => this.copied.set(null), 1600);
     } catch {
       // Presse-papiers refusé : on laisse le texte à copier à la main.
-      window.prompt('Copiez ce texte :', text);
+      window.prompt(t('Copy this text:'), text);
     }
   }
 

@@ -1,3 +1,4 @@
+import { month } from '../i18n';
 import { positionKey } from '../chess/openings';
 import { INITIAL_FEN, playSans } from '../chess/position';
 import { GameAnalysis, winPercent } from '../engine/analysis';
@@ -118,8 +119,8 @@ export function quarters(games: readonly Game[]): PeriodRow[] {
     if (list) list.push(g);
     else map.set(k, [g]);
   }
-  const names = ['janv. – mars', 'avr. – juin', 'juil. – sept.', 'oct. – déc.'];
-  return [...map].sort((a, b) => b[0] - a[0]).map(([k, list]) => ({ label: `${names[k % 4]} ${Math.floor(k / 4)}`, ...summarize(list) }));
+  
+  return [...map].sort((a, b) => b[0] - a[0]).map(([k, list]) => ({ label: `${month((k % 4) * 3)} – ${month((k % 4) * 3 + 2)} ${Math.floor(k / 4)}`, ...summarize(list) }));
 }
 
 export const CLOCK_MOVES = [5, 10, 15, 20, 25, 30, 40];

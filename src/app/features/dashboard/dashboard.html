@@ -1,8 +1,8 @@
 <div class="page">
   <div class="page-head">
-    <h1>{{ library.profile()?.username ?? 'Tableau de bord' }}</h1>
+    <h1>{{ library.profile()?.username ?? t('Dashboard') }}</h1>
     @if (library.games().length) {
-      <p class="muted" data-testid="total">{{ plural(games().length, 'partie') }} sur {{ number(library.games().length) }}</p>
+      <p class="muted" data-testid="total">{{ t('{games} of {total}', { games: plural(games().length, 'game'), total: number(library.games().length) }) }}</p>
     }
   </div>
 
@@ -16,48 +16,48 @@
     <div class="board">
       <section hlmCard class="rating">
         <div class="card-head">
-          <h2>Classement {{ ratingClasses().length === 1 ? ratingClasses()[0].label.toLowerCase() : '' }}</h2>
+          <h2>{{ ratingClasses().length === 1 ? t('{timeclass} rating', { timeclass: ratingClasses()[0].label }) : t('Rating') }}</h2>
           @if (ratingClasses().length > 1) {
-            <ca-segmented class="inner" label="Cadence du classement" [options]="ratingClasses()" [value]="ratingClass()!" (valueChange)="chooseRating($event)" />
+            <ca-segmented class="inner" [label]="t('Rating time control')" [options]="ratingClasses()" [value]="ratingClass()!" (valueChange)="chooseRating($event)" />
           }
         </div>
         @if (rating(); as r) {
           <div class="figures">
             <p class="hero">{{ r.last }}</p>
             <p>
-              <strong [class.up]="r.change > 0" [class.down]="r.change < 0">{{ signed(r.change) }}</strong> sur la période<br />
-              <span class="muted">Record {{ r.peak }}, le {{ r.peakDate }}</span>
+              <strong [class.up]="r.change > 0" [class.down]="r.change < 0">{{ signed(r.change) }}</strong> {{ t('over the period') }}<br />
+              <span class="muted">{{ t('Best {rating}, on {date}', { rating: r.peak, date: r.peakDate }) }}</span>
             </p>
           </div>
           <ca-line-chart [points]="r.points" />
         } @else {
-          <p class="muted">Aucune partie classée sur cette période.</p>
+          <p class="muted">{{ t('No rated games in this period.') }}</p>
         }
       </section>
 
       <section hlmCard class="results">
-        <h2>Résultats</h2>
-        <p class="hero">{{ percent(score()) }}<small>des points</small></p>
+        <h2>{{ t('Results') }}</h2>
+        <p class="hero">{{ percent(score()) }}<small>{{ t('of points') }}</small></p>
         <ca-wdl [tally]="tally()" />
         <dl class="legend">
-          <div><dt><i class="win"></i>Victoires</dt><dd class="num">{{ number(tally().win) }}</dd></div>
-          <div><dt><i class="draw"></i>Nulles</dt><dd class="num">{{ number(tally().draw) }}</dd></div>
-          <div><dt><i class="loss"></i>Défaites</dt><dd class="num">{{ number(tally().loss) }}</dd></div>
+          <div><dt><i class="win"></i>{{ t('Wins') }}</dt><dd class="num">{{ number(tally().win) }}</dd></div>
+          <div><dt><i class="draw"></i>{{ t('Draws') }}</dt><dd class="num">{{ number(tally().draw) }}</dd></div>
+          <div><dt><i class="loss"></i>{{ t('Losses') }}</dt><dd class="num">{{ number(tally().loss) }}</dd></div>
         </dl>
         <dl class="facts">
           @if (streaks().current; as s) {
             <div>
-              <dt>Série en cours</dt>
-              <dd>{{ s.outcome === 'win' ? plural(s.length, 'victoire') : s.outcome === 'loss' ? plural(s.length, 'défaite') : plural(s.length, 'nulle') }}</dd>
+              <dt>{{ t('Current streak') }}</dt>
+              <dd>{{ s.outcome === 'win' ? plural(s.length, 'win') : s.outcome === 'loss' ? plural(s.length, 'loss', 'losses') : plural(s.length, 'draw') }}</dd>
             </div>
           }
-          <div><dt>Meilleure série</dt><dd>{{ plural(streaks().bestWin, 'victoire') }}</dd></div>
-          <div title="Ce que prédit l'écart de classement avec vos adversaires">
-            <dt>Score attendu</dt><dd>{{ percent(expected()) }}</dd>
+          <div><dt>{{ t('Best streak') }}</dt><dd>{{ plural(streaks().bestWin, 'win') }}</dd></div>
+          <div [title]="t('What the rating gap with your opponents predicts')">
+            <dt>{{ t('Expected score') }}</dt><dd>{{ percent(expected()) }}</dd>
           </div>
           @if (accuracy(); as a) {
-            <div [title]="'Moyenne sur ' + plural(a.count, 'partie déjà analysée', 'parties déjà analysées') + ' par la plateforme'">
-              <dt>Précision moyenne</dt><dd>{{ percent(a.value) }}</dd>
+            <div [title]="t('Average over {games} by the platform', { games: plural(a.count, 'game already analyzed', 'games already analyzed') })">
+              <dt>{{ t('Average accuracy') }}</dt><dd>{{ percent(a.value) }}</dd>
             </div>
           }
         </dl>
@@ -65,7 +65,7 @@
 
       @if (strengths().length || weaknesses().length) {
         <section class="insights">
-          @for (group of [{ title: 'À travailler', list: weaknesses(), bad: true }, { title: 'Points forts', list: strengths(), bad: false }]; track group.title) {
+          @for (group of [{ title: t('To work on'), list: weaknesses(), bad: true }, { title: t('Strengths'), list: strengths(), bad: false }]; track group.title) {
             <div hlmCard>
               <h2>{{ group.title }}</h2>
               <ul>
@@ -77,16 +77,16 @@
                       <p>{{ i.detail }}</p>
                       @if (i.opening; as o) {
                         <p class="actions">
-                          <a [routerLink]="['/ouvertures', tag(o.name)]" [queryParams]="{ couleur: o.color }">Voir la fiche</a>
+                          <a [routerLink]="['/openings', tag(o.name)]" [queryParams]="{ color: o.color }">{{ t('View report') }}</a>
                           @if (group.bad) {
-                            <a routerLink="/puzzles" [queryParams]="{ ouverture: tag(o.name) }">S'entraîner</a>
+                            <a routerLink="/puzzles" [queryParams]="{ opening: tag(o.name) }">{{ t('Practice') }}</a>
                           }
                         </p>
                       }
                     </div>
                   </li>
                 } @empty {
-                  <li class="none">Rien ne se détache nettement sur ces parties.</li>
+                  <li class="none">{{ t('Nothing clearly stands out in these games.') }}</li>
                 }
               </ul>
             </div>
@@ -96,32 +96,32 @@
 
       <section hlmCard class="wide phases">
         <div>
-          <h2>Où vous perdez vos points</h2>
+          <h2>{{ t('Where you lose points') }}</h2>
           @if (phases().games) {
-            <p class="muted">D'après {{ plural(phases().games, 'partie analysée', 'parties analysées') }} par Stockfish.</p>
+            <p class="muted">{{ t('Based on {games} by Stockfish.', { games: plural(phases().games, 'game analyzed', 'games analyzed') }) }}</p>
           } @else {
-            <p class="muted">Faites analyser vos dernières parties pour comparer ouverture, milieu de partie et finale.</p>
+            <p class="muted">{{ t('Have your latest games analyzed to compare opening, middlegame and endgame.') }}</p>
           }
           <div class="actions">
             @if (analysis.batch(); as b) {
-              <button type="button" hlmBtn variant="secondary" disabled>Analyse {{ b.done }}/{{ b.total }}…</button>
+              <button type="button" hlmBtn variant="secondary" disabled>{{ t('Analysis') }} {{ b.done }}/{{ b.total }}…</button>
             } @else if (toAnalyse().length) {
-              <button type="button" hlmBtn [variant]="!phases().games ? 'default' : 'secondary'" (click)="analyseRecent()"><ca-icon name="cpu" [size]="18" />Analyser {{ plural(toAnalyse().length, phases().games ? 'partie de plus' : 'partie', phases().games ? 'parties de plus' : 'parties') }}</button>
+              <button type="button" hlmBtn [variant]="!phases().games ? 'default' : 'secondary'" (click)="analyseRecent()"><ca-icon name="cpu" [size]="18" />{{ t('Analyze') }} {{ plural(toAnalyse().length, phases().games ? 'more game' : 'game', phases().games ? 'more games' : 'games') }}</button>
             }
             @if (phases().games) {
-              <a hlmBtn variant="ghost" routerLink="/puzzles" [queryParams]="{ mode: 'erreurs' }">Corriger mes erreurs</a>
+              <a hlmBtn variant="ghost" routerLink="/puzzles" [queryParams]="{ mode: 'mistakes' }">{{ t('Fix my mistakes') }}</a>
             }
           </div>
         </div>
         @if (phases().games) {
           <table hlmTable>
-            <thead hlmTHead><tr hlmTr><th hlmTh>Phase</th><th hlmTh class="right">Précision</th><th hlmTh class="right">Erreurs pour 100 coups</th></tr></thead>
+            <thead hlmTHead><tr hlmTr><th hlmTh>{{ t(t(t('Phase'))) }}</th><th hlmTh class="right">{{ t('Accuracy') }}</th><th hlmTh class="right">{{ t('Mistakes per 100 moves') }}</th></tr></thead>
             <tbody hlmTBody>
               @for (p of phases().rows; track p.phase) {
                 <tr hlmTr>
-                  <td hlmTd><strong>{{ p.label }}</strong>@if (p.worst) {<span class="tag weak">À travailler en priorité</span>}</td>
+                  <td hlmTd><strong>{{ p.label }}</strong>@if (p.worst) {<span class="tag weak">{{ t('Work on this first') }}</span>}</td>
                   <td hlmTd class="right num">{{ percent(p.accuracy) }}</td>
-                  <td hlmTd class="right num">{{ p.rate.toFixed(1).replace('.', ',') }}</td>
+                  <td hlmTd class="right num">{{ decimal(p.rate) }}</td>
                 </tr>
               }
             </tbody>
@@ -131,31 +131,31 @@
 
       <section hlmCard class="wide">
         <div class="card-head">
-          <h2>Dans le détail</h2>
-          <a routerLink="/labo">Croiser d'autres chiffres dans le Labo</a>
+          <h2>{{ t('In detail') }}</h2>
+          <a routerLink="/lab">{{ t('Cross more numbers in the Lab') }}</a>
         </div>
         <hlm-tabs tab="activite">
-          <hlm-tabs-list variant="line" class="scroller" aria-label="Statistiques détaillées">
-            <button hlmTabsTrigger="activite">Activité</button>
-            <button hlmTabsTrigger="adversaires">Adversaires</button>
-            <button hlmTabsTrigger="horaires">Horaires</button>
-            <button hlmTabsTrigger="seances">Séances</button>
-            <button hlmTabsTrigger="pendule">Pendule</button>
-            <button hlmTabsTrigger="deroulement">Déroulement</button>
+          <hlm-tabs-list variant="line" class="scroller" [attr.aria-label]="t('Detailed statistics')">
+            <button hlmTabsTrigger="activite">{{ t('Activity') }}</button>
+            <button hlmTabsTrigger="adversaires">{{ t('Opponents') }}</button>
+            <button hlmTabsTrigger="horaires">{{ t('Schedule') }}</button>
+            <button hlmTabsTrigger="seances">{{ t('Sessions') }}</button>
+            <button hlmTabsTrigger="pendule">{{ t('Clock') }}</button>
+            <button hlmTabsTrigger="deroulement">{{ t('Course of play') }}</button>
           </hlm-tabs-list>
           <div hlmTabsContent="activite" class="pt-5">
             <ng-template hlmTabsContentLazy>
-            <h3 class="mb-3">Toutes vos parties, de la première à la dernière</h3>
+            <h3 class="mb-3">{{ t('All your games, from first to last') }}</h3>
             <ca-mosaic [games]="games()" [maxHeight]="132" (select)="openGame($event)" />
-            <h3 class="mt-9 mb-4">Parties par {{ months().unit }}{{ months().partial ? ', 24 derniers mois' : '' }}</h3>
+            <h3 class="mt-9 mb-4">{{ months().unit === 'week' ? t('Games per week') : months().partial ? t('Games per month, last 24 months') : t('Games per month') }}</h3>
             <ca-column-chart [buckets]="months().buckets" />
             </ng-template>
           </div>
           <div hlmTabsContent="adversaires" class="pt-5">
             <ng-template hlmTabsContentLazy>
             <div class="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-              <ca-breakdown title="Écart de classement" by="ecart" [games]="games()" />
-              <ca-breakdown title="Niveau de l'adversaire" by="niveau" [games]="games()" [min]="5" />
+              <ca-breakdown [title]="t('Rating gap')" by="gap" [games]="games()" />
+              <ca-breakdown [title]="t('Opponent\'s rating')" by="level" [games]="games()" [min]="5" />
             </div>
             </ng-template>
           </div>
@@ -163,7 +163,7 @@
             <ng-template hlmTabsContentLazy>
             <div class="grid gap-x-12 gap-y-8 lg:grid-cols-2">
               <div>
-                <h3 class="mb-3">Quand vous jouez</h3>
+                <h3 class="mb-3">{{ t('When you play') }}</h3>
                 <div class="heat" (pointerleave)="cell.set(null)">
                   @for (row of heat(); track row.day) {
                     <span class="day">{{ row.day }}</span>
@@ -173,36 +173,36 @@
                   }
                   <span></span>
                   @for (s of slots; track s) {
-                    <span class="hour">{{ s }} h</span>
+                    <span class="hour">{{ hour(s) }}</span>
                   }
                 </div>
-                <p class="mt-3 text-[13px] text-muted-foreground" aria-live="polite">{{ cell() ?? 'Plus la case est marquée, plus vous y jouez.' }}</p>
+                <p class="mt-3 text-[13px] text-muted-foreground" aria-live="polite">{{ cell() ?? t('The stronger the color, the more you play.') }}</p>
               </div>
-              <ca-breakdown title="Résultats selon le jour" by="jour" [games]="games()" />
+              <ca-breakdown [title]="t('Results by day')" by="weekday" [games]="games()" />
             </div>
             </ng-template>
           </div>
           <div hlmTabsContent="seances" class="pt-5">
             <ng-template hlmTabsContentLazy>
             <div class="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-              <ca-breakdown title="Rang de la partie dans la séance" by="seance" [games]="games()" />
-              <ca-breakdown title="Selon la partie d'avant" by="avant" [games]="games()" />
+              <ca-breakdown [title]="t('Place in the session')" by="session" [games]="games()" />
+              <ca-breakdown [title]="t('After the previous game')" by="previous" [games]="games()" />
             </div>
             </ng-template>
           </div>
           <div hlmTabsContent="pendule" class="pt-5">
             <ng-template hlmTabsContentLazy>
             <div class="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-              <div><h3 class="mb-3">Temps restant</h3><ca-clock-chart [games]="games()" /></div>
-              <ca-breakdown title="Résultats par cadence" by="cadence" [games]="games()" />
+              <div><h3 class="mb-3">{{ t('Time left') }}</h3><ca-clock-chart [games]="games()" /></div>
+              <ca-breakdown [title]="t('Results by time control')" by="timecontrol" [games]="games()" />
             </div>
             </ng-template>
           </div>
           <div hlmTabsContent="deroulement" class="pt-5">
             <ng-template hlmTabsContentLazy>
             <div class="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-              <ca-breakdown title="Longueur de la partie" by="duree" [games]="games()" />
-              <ca-breakdown title="Votre roque" by="roque" [games]="games()" />
+              <ca-breakdown [title]="t('Length of the game')" by="length" [games]="games()" />
+              <ca-breakdown [title]="t('Your castling')" by="castling" [games]="games()" />
               <div class="endings lg:col-span-2">
                 @for (e of endings(); track e.outcome) {
                   <div>
@@ -213,7 +213,7 @@
                         <div class="track"><i [class]="e.outcome" [style.width.%]="r.share"></i></div>
                       </div>
                     } @empty {
-                      <p class="muted small">Aucune</p>
+                      <p class="muted small">{{ t('None') }}</p>
                     }
                   </div>
                 }
@@ -226,14 +226,14 @@
 
       <section hlmCard class="wide">
         <div class="card-head">
-          <h2>Dernières parties</h2>
-          <a routerLink="/parties">Toutes les parties</a>
+          <h2>{{ t('Latest games') }}</h2>
+          <a routerLink="/games">{{ t('All games') }}</a>
         </div>
         <ul class="recent">
           @for (g of recent(); track g.id) {
             <li>
-              <a [routerLink]="['/analyse', g.id]">
-                <span class="outcome" [class]="'outcome-' + g.outcome">{{ g.outcome === 'win' ? 'V' : g.outcome === 'loss' ? 'D' : 'N' }}</span>
+              <a [routerLink]="['/analysis', g.id]">
+                <span class="outcome" [class]="'outcome-' + g.outcome">{{ letters[g.outcome] }}</span>
                 <span class="piece-dot" [class]="g.color"></span>
                 <span class="opp">{{ g.opponent }} <span class="muted num">{{ g.opponentRating || '' }}</span></span>
                 <span class="op muted">{{ opening(g.opening) }}</span>

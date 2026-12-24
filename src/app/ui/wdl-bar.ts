@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { plural } from './format';
 import type { Tally } from '../core/stats/stats';
 
 /** Répartition victoires / nulles / défaites. */
@@ -55,7 +56,6 @@ export class WdlBar {
   });
   protected readonly description = computed(() => {
     const { win, draw, loss } = this.tally();
-    const s = (n: number) => (n > 1 ? 's' : '');
-    return `${win} victoire${s(win)}, ${draw} nulle${s(draw)}, ${loss} défaite${s(loss)}`;
+    return `${plural(win, 'win')}, ${plural(draw, 'draw')}, ${plural(loss, 'loss', 'losses')}`;
   });
 }

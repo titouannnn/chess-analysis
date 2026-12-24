@@ -1,4 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { t } from '../core/i18n';
 import { Evaluation, MOVE_CLASSES, MoveReport, formatEval, winPercent } from '../core/engine/analysis';
 import { hostWidth } from './measure';
 
@@ -12,7 +13,7 @@ import { hostWidth } from './measure';
         [attr.height]="height()"
         role="slider"
         tabindex="0"
-        aria-label="Position dans la partie"
+        [attr.aria-label]="t('Position in the game')"
         aria-valuemin="0"
         [attr.aria-valuemax]="evals().length - 1"
         [attr.aria-valuenow]="ply() ?? 0"
@@ -97,6 +98,7 @@ import { hostWidth } from './measure';
   `,
 })
 export class EvalGraph {
+  protected readonly t = t;
   readonly evals = input.required<readonly Evaluation[]>();
   readonly reports = input<readonly MoveReport[]>([]);
   readonly sans = input<readonly string[]>([]);
@@ -132,7 +134,7 @@ export class EvalGraph {
 
   protected label(i: number): string {
     const evaluation = formatEval(this.evals()[i]);
-    if (i === 0) return `Départ · ${evaluation}`;
+    if (i === 0) return `${t('Start')} · ${evaluation}`;
     const report = this.reports()[i - 1];
     const san = this.sans()[i - 1] ?? '';
     const cls = report && MOVE_CLASSES[report.class].glyph ? ` · ${MOVE_CLASSES[report.class].label}` : '';
