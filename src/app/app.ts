@@ -10,10 +10,11 @@ import { Palette } from './palette';
 import { PlayerMenu } from './player-menu';
 import { plural } from './ui/format';
 import { Icon, IconName } from './ui/icon';
+import { Logo } from './ui/logo';
 
 @Component({
   selector: 'ca-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, HlmButton, Icon, Palette, PlayerMenu],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, HlmButton, Icon, Logo, Palette, PlayerMenu],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: { '(window:keydown)': 'onKey($event)' },

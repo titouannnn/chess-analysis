@@ -45,10 +45,6 @@
   text-decoration: none;
 }
 
-.brand img {
-  border-radius: 50%;
-}
-
 nav {
   display: grid;
   gap: 2px;

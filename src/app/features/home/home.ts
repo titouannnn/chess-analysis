@@ -10,6 +10,7 @@ import { LibraryStore } from '../../core/library.store';
 import { Platform, Profile } from '../../core/models';
 import { SettingsStore } from '../../core/settings.store';
 import { Board } from '../../ui/board';
+import { Logo } from '../../ui/logo';
 import { EvalBar } from '../../ui/eval-bar';
 import { EvalGraph } from '../../ui/eval-graph';
 import { formatNumber, plural } from '../../ui/format';
@@ -29,7 +30,7 @@ const EVALS: Evaluation[] = [
 
 @Component({
   selector: 'ca-home',
-  imports: [FormsModule, RouterLink, HlmButton, HlmInput, Segmented, Board, EvalBar, EvalGraph, Icon],
+  imports: [FormsModule, RouterLink, HlmButton, HlmInput, Segmented, Board, EvalBar, EvalGraph, Icon, Logo],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

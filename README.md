@@ -1,8 +1,19 @@
-# Chess Analysis
+<p align="center">
+  <img src="docs/logo.svg" width="88" height="88" alt="" />
+</p>
 
-Importez vos parties Chess.com ou Lichess, voyez ce qui marche dans votre jeu, retrouvez vos erreurs et corrigez-les.
+<h1 align="center">Chess Analysis</h1>
 
-![Tableau de bord](docs/bilan.webp)
+<p align="center">
+  Voyez ce que vos parties disent de votre jeu.<br />
+  Importez Chess.com ou Lichess, repérez ce qui coince, travaillez-le.
+</p>
+
+<p align="center">
+  <a href="docs/demo.mp4"><img src="docs/demo.webp" width="960" alt="Visite du site : import d'un pseudo, tableau de bord, arbre des ouvertures, fiche, Labo et analyse d'une partie" /></a>
+</p>
+
+<p align="center"><a href="docs/demo.mp4">Voir la vidéo avec le son</a></p>
 
 Tout se passe dans le navigateur : pas de compte, pas de serveur. Les parties sont enregistrées sur l'appareil et Stockfish y tourne aussi.
 
@@ -17,9 +28,9 @@ Tout se passe dans le navigateur : pas de compte, pas de serveur. Les parties so
 
 Les résultats portent la notation des échecs : `!!` et `!` au-dessus de ce que prédit l'écart de classement, `?` et `??` en dessous, `=` conforme, `∞` trop peu de parties pour juger.
 
-![Répertoire d'ouvertures](docs/ouvertures.webp)
-
-![Analyse d'une partie](docs/analyse.webp)
+| Tableau de bord | Ouvertures | Analyse |
+| --- | --- | --- |
+| ![Tableau de bord](docs/bilan.webp) | ![Répertoire d'ouvertures](docs/ouvertures.webp) | ![Analyse d'une partie](docs/analyse.webp) |
 
 `Ctrl K` ouvre la recherche partout. Raccourcis de la page d'analyse : `←` `→` pour les coups, `↑` `↓` pour le début et la fin, `F` pour retourner l'échiquier, `M` pour le moteur.
 

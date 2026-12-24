@@ -16,10 +16,6 @@ header {
   font: 650 20px/1 var(--font-display);
 }
 
-header img {
-  border-radius: 50%;
-}
-
 .intro {
   align-self: center;
 }
