@@ -78,7 +78,9 @@ test('répertoire : l’échiquier et l’arbre restent d’accord', async ({ pa
 test('fiche d’ouverture : tous les onglets, et la variante s’applique partout', async ({ page }) => {
   await openDemo(page);
   await page.getByRole('link', { name: 'Openings', exact: true }).click();
-  await page.getByRole('link', { name: 'Italian Game' }).click();
+  // Le tableau de bord cite aussi cette ouverture : on attend d'avoir changé de page.
+  await expect(page.getByRole('heading', { level: 1, name: 'Openings' })).toBeVisible();
+  await page.getByRole('link', { name: 'Italian Game', exact: true }).click();
   await expect(page.getByTestId('opening-name')).toHaveText('Italian Game');
   for (const [tab, text] of [
     ['Essentials', 'Elo performance'],
